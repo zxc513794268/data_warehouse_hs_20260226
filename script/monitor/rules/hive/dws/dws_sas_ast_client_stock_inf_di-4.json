@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_ast_client_stock_inf_di",
+  "priority": "高",
+  "alarm_sql": "SELECT  if(a.cnt / a.total_cnt > 0.05,1,0) AS alarm_flag1\n       ,a.cnt                              AS alarm_data1\nFROM\n(\n\tSELECT  SUM(if(last_price = 0 or last_price is null,1,0)) AS cnt\n\t       ,COUNT(1)                                          AS total_cnt\n\tFROM sahm_dws.dws_sas_ast_client_stock_inf_di\n\tWHERE ds = '${ds}' \n) a;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "空值校验",
+      "monitor_name": "持仓股票价格为空比例超5%!",
+      "alarm_rule_description": "last_price不为0或者不为null"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

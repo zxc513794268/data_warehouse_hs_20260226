@@ -1,0 +1,29 @@
+SELECT 
+ ID,
+    NAME,
+    FULL_NAME,
+    CUSTODIAN_FLAG,
+    BANK_FLAG,
+    PLEDGE_FLAG,
+    CITY,
+    ADDRESS,
+    TEL,
+    FAX,
+    FAX_TEL,
+    FAX_TEL_BACK,
+    EMAIL,
+    EXTERNAL_NUM,
+    CONTENT,
+    CURRENCY,
+    REMARK,
+    STATUS,
+    VERIFY_MD5,
+    FLAG_BIT,
+    FEATURES,
+    CREATE_TIME,
+    UPDATE_TIME,
+    CODE,
+    FACILITY 
+ FROM  ${db_isdbiz}.CUSTODIAN_INFO
+ WHERE  1=1
+  AND  \$CONDITIONS 

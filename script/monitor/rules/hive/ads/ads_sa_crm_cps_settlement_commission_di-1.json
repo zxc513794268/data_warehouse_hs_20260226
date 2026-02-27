@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-CRM",
+  "level": "ads",
+  "table_name": "ads_sa_crm_cps_settlement_commission_di",
+  "priority": "高",
+  "alarm_sql": "select if(t.cnt>0,1,0) as alarm_flag1,\n        concat(\"超过15天未交收的数据:\",nvl(t.cnt,0)) as alarm_data1\nfrom\n(\n    select count(1) as cnt\n    from sahm_ads.ads_sa_crm_cps_settlement_commission_di \n    where ds =  '${ds}'\n    and trade_date<(\n                select min(trade_date) as trade_date \n                from (\n                    select trade_date from sahm_dim.dim_sa_pub_trade_date_df\n                    where trade_date<='${ds}' and sa_trade_status<>0 order by trade_date desc limit 15\n                    )t  \n                ) \n ) t",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "订单交收情况校验",
+      "monitor_name": "超过15天未交收的订单校验",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

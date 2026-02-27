@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-DAY",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_trade_all_di",
+  "priority": "高",
+  "alarm_sql": "SELECT  if(a.cnt01+a.cnt02+cnt03 > 1,1,0)                       AS alarm_flag\n       ,concat(\"交易摘要重复合约号数量:\",a.cnt01,\",已结算重复合约号数量:\",a.cnt02,\",待结算重复合约号数量:\",a.cnt03) AS alarm_data\nFROM\n(\n    SELECT  \n     COUNT(case when data_type=1 then 1 end) AS cnt01\n    ,COUNT(case when data_type=2 then 1 end) AS cnt02\n    ,COUNT(case when data_type=3 then 1 end) AS cnt03\n    FROM\n    (\n        SELECT  data_type\n               ,sequence_no\n               ,settlement_date\n               ,COUNT(1) AS cnt\n        FROM sahm_ads.ads_sa_settlement_trade_all_di\n        WHERE ds = '${ds}'\n        AND nvl(item_type, 1) = 1\n        GROUP BY  data_type\n                 ,sequence_no\n                 ,settlement_date\n        HAVING cnt > 1\n    ) t\n)a;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "数据校验",
+      "monitor_name": "证券交易数据唯一性监控",
+      "alarm_rule_description": "证券交易数据唯一性监控异常告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_invoice_settlement\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] },{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

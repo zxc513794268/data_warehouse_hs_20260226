@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_client_master_data_df",
+  "priority": "高",
+  "alarm_sql": "SELECT `if`(COUNT(1) > 0, 1, 0)          AS alarm_flag\n     , CONCAT('重复数据量为:', COUNT(1)) AS alarm_data\nFROM (\n         SELECT fund_account\n         FROM sahm_ads.ads_sa_bss_report_client_master_data_df\n         GROUP BY 1\n         HAVING COUNT(1) > 1\n     );",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "唯一性校验",
+      "monitor_name": "数据唯一性校验",
+      "alarm_rule_description": "数据唯一校验失败！"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch"
+}

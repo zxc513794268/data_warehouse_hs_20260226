@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-CRM",
+  "level": "ads",
+  "table_name": "ads_sa_crm_cps_user_data_di",
+  "priority": "高",
+  "alarm_sql": "select if(t.is_usd_issue+t.is_sar_issue>0,1,0) as alarm_flag1,\n        concat(\"换汇USD有异常的数据量:\",nvl(t.is_usd_issue,0),\",换汇USD有异常的币种:\",t.change_usd_list,\",换汇SAR有异常的数据量:\",nvl(t.is_sar_issue,0),\",换汇SAR有异常的币种:\",t.change_sar_list) as alarm_data1\nfrom\n(\nselect count(case when t.money_type!='USD' and t1.rate is null then 1 end ) as is_usd_issue\n,array_join(collect_set(case when t.money_type!='USD' and t1.rate is null then t.money_type end),',') as change_usd_list\n,count(case when t.money_type!='SAR' and t2.rate is null then 1 end ) as is_sar_issue\n,array_join(collect_set(case when t.money_type!='SAR' and t2.rate is null then t.money_type end),',') as change_sar_list\n     from (select distinct money_type from sahm_dws.dws_sas_trd_client_asset_jour_inf_di where ds='${ds}' and trade_date='${ds}') t \n     left join (\n     SELECT  balance_log_date\n            ,origin_currency\n            ,min(rate) as rate\n    from  sahm_dim.dim_sa_pub_settle_exchange_rate_df\n    WHERE balance_log_date='${ds}'\n    and dest_money_type = 4\n    AND exchange_rate_type = 2  -- 使用账面汇率,2-账面汇率,4-结算汇率\n    AND calculate_method = 0\n    group by balance_log_date,origin_currency\n     ) t1 on t.money_type=t1.origin_currency \n left join (\n     SELECT  balance_log_date\n            ,origin_currency\n            ,min(rate) as rate\n    from  sahm_dim.dim_sa_pub_settle_exchange_rate_df\n    WHERE balance_log_date='${ds}'\n    and dest_money_type = 32\n    AND exchange_rate_type = 2  -- 使用账面汇率,2-账面汇率,4-结算汇率\n    AND calculate_method = 0\n    group by balance_log_date,origin_currency\n     ) t2 on t.money_type=t2.origin_currency\n) t",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据校验",
+      "monitor_name": "校验汇率表是否缺少入金表对应币种换汇汇率",
+      "alarm_rule_description": "dim缺少换汇USD或SAR的账面汇率"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

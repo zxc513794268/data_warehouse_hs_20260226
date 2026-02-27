@@ -1,0 +1,61 @@
+create external table  sahm_dwd.dwd_sas_acc_asset_account_df ( 
+`ID` bigint  COMMENT "主键id" ,
+`CLIENT_ID` string  COMMENT "客户号",
+`FUND_ACCOUNT` string  COMMENT "资金号",
+`EXCHANGE_TYPE` string  COMMENT "市场",
+`ACCOUNT_OWNER_ID` bigint  COMMENT "客户ID" ,
+`BRANCH_CODE` string  COMMENT "子仓代码" ,
+`ACCOUNT_CATEGORY` int  COMMENT "账户类型" ,
+`MAIN_FLAG` int  COMMENT "主副标志" ,
+`ORG_FLAG` int  COMMENT "客户类别" ,
+`ACCOUNT_LEVEL` int  COMMENT "客户级别" ,
+`EFFECT_DATE` bigint  COMMENT "生效日期" ,
+`OWNER_RIGHT_FLAG` bigint  COMMENT "客户权限" ,
+`OWNER_LIMIT_FLAG` bigint  COMMENT "客户限制" ,
+`PROFIT_FLAG` int  COMMENT "盈亏计算方式" ,
+`ENTRUST_WAY` bigint  COMMENT "委托方式" ,
+`OPEN_DATE` bigint  COMMENT "开户日期" ,
+`CLOSE_DATE` bigint  COMMENT "销户日期" ,
+`STATEMENT_FLAG` int  COMMENT "结算标志" ,
+`OPEN_BUSINESS_FLAG` bigint  COMMENT "开通业务" ,
+`MARKET` int  COMMENT "市场" ,
+`ACCOUNT_STATUS` int  COMMENT "资产账户状态" ,
+`INTERNAL_REMARK` string  COMMENT "备注" ,
+`VERIFY_MD5` string  COMMENT "MD5校验值" ,
+`FLAG_BIT` bigint  COMMENT "bit位扩展字段" ,
+`FEATURES` string  COMMENT "扩展字段" ,
+`CREATE_TIME_UTC` string  COMMENT "创建时间" ,
+`UPDATE_TIME_UTC` string  COMMENT "更新时间" ,
+`LOCK_CHANGE_TIME` string  COMMENT "改变时间" ,
+`FORCE_UNLOCKED_VERSION` bigint  COMMENT "交易锁每变化一次 都要自增" ,
+`TRADE_LOCKED` int  COMMENT "交易中使用的资产锁" ,
+`FROM_OWNER_SOURCE_ID` bigint  COMMENT "多资产编号，多期活动编号，默认时候为主资产编号" ,
+`COMMISSION_FEE_PLAN_ID` bigint  COMMENT "佣金类费用" ,
+`WITHHOLDING_FEE_PLAN_ID` bigint  COMMENT "None" ,
+`SERVICE_FEE_PLAN_ID` bigint  COMMENT "服务类费用id" ,
+`ORDER_IN_MONTH` bigint  COMMENT "自然月中的订单数" ,
+`FIRST_FORM_TIME` string  COMMENT "时间" ,
+`NEW_ASSET_ACCOUNT_ID` bigint  COMMENT "新的资产账号" ,
+`PURCHASE_POWER_TYPE` int  COMMENT "购买力类型" ,
+`FIRST_SETTLE_TIME` string  COMMENT "清算时间" ,
+`ACCOUNT_MARKED_FLAG` bigint  COMMENT "客户标识" ,
+`STATEMENT_CATEGORY` int  COMMENT "结算方式" ,
+`DVP_AMOUNT` decimal(32,9)  COMMENT "DVP交易额度" ,
+`BASE_MONEY_ACCOUNT_ID` bigint  COMMENT "资金号" ,
+`FEE_LEVEL_BIT` bigint  COMMENT "阶梯收费标识" ,
+`CREDIT_LIMIT` decimal(32,9)  COMMENT "透支额度" ,
+`MARGIN_LIMIT` decimal(32,9)  COMMENT "信用额度" ,
+`CREDIT_LIMIT_EXPIRY_DATE` int  COMMENT "透支额度到期日" ,
+`MARGIN_LIMIT_EXPIRY_DATE` int  COMMENT "融资限额到期日" ,
+`EXCHANGE_CSD_ACCOUNT` string  COMMENT "csd账号" ,
+`EXCHANGE_SECURITY_ACCOUNT` string  COMMENT "交易所 上手券商 security_account" ,
+`EXCHANGE_INVERSTOR_ID` string  COMMENT "投资者id" 
+,`load_time` string COMMENT '加载时间'  
+,`source_sys_ident` string COMMENT '源系统简称' 
+ ,`source_inst` string COMMENT '源系统名称' 
+,`source_eng_tab_name` string COMMENT '源系统表名' )
+comment ''
+  row format serde 'org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe'
+stored as inputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat'
+outputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat'
+location 'oci://sahm-hs-onedata-prod@ax3kxp5i6fok/batch/sahm_dwd/dwd_sas_acc_asset_account_df' 

@@ -1,0 +1,30 @@
+SELECT 
+ id,
+    mall_type,
+    original_order_id,
+    member_id,
+    product_id,
+    store_type,
+    store_product_id,
+    pay_amount,
+    pay_currency,
+    pay_channel,
+    original_transaction_id,
+    last_pay_order_id,
+    transaction_id,
+    pay_status,
+    last_renew_time,
+    last_notification_type,
+    status,
+    start_time,
+    expire_time,
+    next_deduct_time,
+    grace_expire_time,
+    features,
+    created_by,
+    updated_by,
+    created_time,
+    updated_time 
+ FROM  hs_mall.mall_member_sub 
+ WHERE (updated_time >= '{{ ds }}') 
+ AND  \$CONDITIONS 

@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_trd_client_fund_jour_di",
+  "priority": "高",
+  "alarm_sql": "select if(t.s_cnt==t.t_cnt,0,1) as alarm_flag1, \n       t.s_cnt-t.t_cnt as alarm_data1,\n       if(t.s_balance==t.t_balance,0,1) as alarm_flag2, \n       t.s_balance-t.t_balance as alarm_data2\n from \n(select t1.cnt as s_cnt,nvl(t1.balance,0) as s_balance,\n       t2.cnt as t_cnt,nvl(t2.balance,0) as t_balance\n  from \n(select count(1) as cnt,sum(occur_balance) as balance\nfrom sahm_dws.dws_sas_trd_client_fund_jour_di\nwhere ds =  '${ds}')t1 \njoin \n(select count(1) as cnt,sum(add_amount) as balance\nfrom sahm_dwd.dwd_sas_trd_money_account_balance_log_di\nwhere ds =  '${ds}'  and status <> -99\n)t2 on 1=1\n)t;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨层级数据比对",
+      "alarm_rule_description": "将dws的与dwd的表的数据量进行对比"
+    }
+  ],
+  "alarm_recipients": "jacci",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] }, { \"group\": \"group_edi\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

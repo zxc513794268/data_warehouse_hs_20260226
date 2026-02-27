@@ -1,0 +1,36 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-HQ-TRADE",
+  "level": "ads",
+  "table_name": "ads_bss_report_hq_day_volume_sa_di",
+  "priority": "中",
+  "alarm_sql": "select if(cnt != distinct_cnt, 1, 0)                                                                   as alarm_flag1\n     , concat('${ds}主键不唯一，总数据量：', cnt, '，去重后数据量：', distinct_cnt)     as alarm_data1\n     , if(cnt = 0 and trade_status=1, 1, 0)                                                                              as alarm_flag2\n     , concat('${ds}数据量为0异常，cnt：', cnt)                                       as alarm_data2\n     , if(abs(cnt - cnt_last_wk) / cnt_last_wk > 0.2, 1, 0)                                               as alarm_flag3\n     , concat('${ds}数据量与上周比差异超过20%，cnt：', cnt, '，cnt_last_wk：', cnt_last_wk) as alarm_data3\nfrom (select count(*)                               as cnt\n           , count(distinct kline_date, stock_code) as distinct_cnt\n      from sahm_ads.ads_bss_report_hq_day_volume_sa_di\n      where ds = '${ds}') t1\n         cross join (select count(*)                               as cnt_last_wk\n                          , count(distinct kline_date, stock_code) as distinct_cnt_last_wk\n                     from sahm_ads.ads_bss_report_hq_day_volume_sa_di\n                     where ds = date_sub('${ds}', 7)) t2 cross join (select sa_trade_status as trade_status from sahm_dim.dim_sa_pub_trade_date_df where trade_date='${ds}') trd;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "唯一性",
+      "monitor_name": "行情日成交量（沙股）数据唯一性校验",
+      "alarm_rule_description": "member_id唯一"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据量",
+      "monitor_name": "行情日成交量（沙股）数据量不为0校验",
+      "alarm_rule_description": "ads表数据量不为0"
+    },
+    {
+      "alarm_flag_col": "alarm_flag3",
+      "alarm_data_col": "alarm_data3",
+      "monitor_type": "数据量",
+      "monitor_name": "行情日成交量（沙股）数据量波动校验",
+      "alarm_rule_description": "数据量与上周比差异超过20%就告警"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "行情成交量",
+  "feishu_on_normal": 0,
+  "is_break": 0,
+  "style_confs": "[{ \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] }]"
+}

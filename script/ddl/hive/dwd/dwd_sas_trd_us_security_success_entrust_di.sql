@@ -1,0 +1,66 @@
+create external table  sahm_dwd.dwd_sas_trd_us_security_success_entrust_di ( 
+`ID` bigint  COMMENT "主键id" ,
+`CLIENT_ID` string  COMMENT "客户号",
+`FUND_ACCOUNT` string  COMMENT "资金号",
+`CURRENCY` string  COMMENT "币种",
+`FROM_SOURCE_ID` bigint  COMMENT "数据来源ID" ,
+`FROM_SOURCE_TYPE` int  COMMENT "数据来源类型" ,
+`ASSET_ACCOUNT_ID` bigint  COMMENT "资产账户id" ,
+`ACCOUNT_OWNER_ID` bigint  COMMENT "客户id" ,
+`EXECUTION_REPORT_ID` bigint  COMMENT "执行报告表记录ID" ,
+`STOCK_CODE` string  COMMENT "股票编码" ,
+`STOCK_NAME` string  COMMENT "股票ID" ,
+`STOCK_ID` bigint  COMMENT "股票ID" ,
+`PRICE` decimal(32,9)  COMMENT "该笔委托已成交价格" ,
+`QUANTITY` decimal(32,9)  COMMENT "该笔委托已成交的数量" ,
+`AMOUNT` decimal(32,9)  COMMENT "该笔委托已成交的金额" ,
+`ENTRUST_PRICE` decimal(32,9)  COMMENT "委托价格" ,
+`ENTRUST_QUANTITY` decimal(32,9)  COMMENT "委托总数量" ,
+`ORDER_ID_TO_PARTY` string  COMMENT "委托订单ID(委托订单ID，我方发起的订单ID)" ,
+`ORDER_ID_FROM_PARTY` string  COMMENT "订单ID（OCG执行的订单ID，由party方发起的订单ID）" ,
+`ENTRUST_SIDE` int  COMMENT "委托类型(1:买；2:卖；3:撤单)" ,
+`ORDER_STATUS` int  COMMENT "订单状态(订单状态 1:订单部分完成;2:订单完成;3:订单取消;)" ,
+`CUMULATIVE_QUANTITY` decimal(32,9)  COMMENT "累计成交数量(对于部分成交的记录)" ,
+`TRANSACT_TIME` string  COMMENT "交易时间" ,
+`VERIFY_MD5` string  COMMENT "有效签名串" ,
+`ORDER_ID` bigint  COMMENT "订单id" ,
+`ENTRUST_ID` bigint  COMMENT "委托单id" ,
+`MONEY_TYPE` int  COMMENT "币种" ,
+`LEAVES_QUANTITY` decimal(32,9)  COMMENT "剩余数量" ,
+`ACCOUNT_EXECUTIVE` string  COMMENT "ae,经纪人操盘人" ,
+`TRADE_DATE` string  COMMENT "交易日期,格式类似20171019" ,
+`ENTRUST_WAY` bigint  COMMENT "委托方式" ,
+`AE_USER_ID` bigint  COMMENT "管理员Id" ,
+`FLAG_BIT` bigint  COMMENT "位移标记" ,
+`FEATURES` string  COMMENT "扩展json数据结构" ,
+`CREATE_TIME` string  COMMENT "创建时间" ,
+`UPDATE_TIME` string  COMMENT "修改时间" ,
+`STOCK_TYPE` bigint  COMMENT "证券类型" ,
+`TRADE_PLATFORM` int  COMMENT "交易平台" ,
+`CLEAR_DATE` string  COMMENT "清算时间" ,
+`MONEY_SETTLE_DATE` int  COMMENT "清算日(钱)" ,
+`HOLDING_SETTLE_DATE` int  COMMENT "清算日(券)" ,
+`TRADE_VIEW_ID` bigint  COMMENT "成交主表ID" ,
+`STATUS` int  COMMENT "状态；0：正常， -99：删除" ,
+`FROM_SOURCE_NO` string  COMMENT "FROM_SOURCE_TYPE+幂等编号（恒生历史数据唯一编号）" ,
+`OPERATOR_ID` bigint  COMMENT "操作员ID" ,
+`OPERATOR_NAME` string  COMMENT "操作员姓名" ,
+`LOGIN_ID` string  COMMENT "操作员登录帐号" ,
+`BALANCE_LOG_DATE` string  COMMENT "营业日" ,
+`SUCCESS_BATCH_TITLE` string  COMMENT "纪录数据的批次标识" ,
+`US_EXCHANGE` string  COMMENT "送往指定交易所" ,
+`EXCHANGE` string  COMMENT "上手文件中交易所类型，如：NASDAQ" ,
+`COMPLIANCE_ID` string  COMMENT "客户识别码" ,
+`PRODUCT_TYPE` int  COMMENT "期权产品类型" ,
+`TRADE_FEE` decimal(32,9)  COMMENT "盘中逐笔费用" ,
+`ENTRUST_FEE` decimal(32,9)  COMMENT "盘中委托费用" 
+,`load_time` string COMMENT '加载时间'  
+,`source_sys_ident` string COMMENT '源系统简称' 
+ ,`source_inst` string COMMENT '源系统名称' 
+,`source_eng_tab_name` string COMMENT '源系统表名' )
+comment ''
+ partitioned by (ds string) 
+ row format serde 'org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe'
+stored as inputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat'
+outputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat'
+location 'oss://sahm-hs-onedata-prod/batch/sahm_dwd/dwd_sas_trd_us_security_success_entrust_di' 

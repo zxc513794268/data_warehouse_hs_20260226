@@ -1,0 +1,27 @@
+create external table  sahm_ods.ods_ksa_msg_internal_message_di ( 
+`id` bigint COMMENT "id" ,
+`member_id` bigint COMMENT "用户id" ,
+`type` int COMMENT "站内信类型[1:系统消息,2:业务消息,3:资讯消息,5:股价提醒,6:订单消息,10:客服消息]" ,
+`title` string COMMENT "标题" ,
+`content` string COMMENT "内容" ,
+`url` string COMMENT "跳转URL" ,
+`title_img` string COMMENT "标题图片" ,
+`status` int COMMENT "发送状态: 0.已删除; 1.成功; 2.失败; 3.等待发送; 4.用户已接收; 5.用户未接收; 6.黑名单用户" ,
+`read_status` int COMMENT "是否已读: 0:未读, 1:已读" ,
+`publish_time` string COMMENT "发布时间" ,
+`biz_type` int COMMENT "业务类型" ,
+`msg_task_id` int COMMENT "消息推送计划ID" ,
+`event_log_id` int COMMENT "消息事件日志ID" ,
+`created_date` string COMMENT "创建时间" ,
+`remark` string COMMENT "备注" ,
+`features` string COMMENT "拓展字段" ,
+`member_type` int COMMENT "用户类型: 1.会员, 4.admin管理员, 5.非系统用户手机号, 6.非系统用户" ,
+`created_by` string COMMENT "创建人" ,
+`updated_by` string COMMENT "更新人" ,
+`updated_date` string COMMENT "更新时间" )
+comment ''
+partitioned by (ds string)
+row format serde 'org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe'
+stored as inputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat'
+outputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat'
+location 'oss://sahm-hs-onedata-prod/batch/sahm_ods/ods_ksa_msg_internal_message_di' 

@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_account_property_finance_qi",
+  "priority": "中",
+  "alarm_sql": "SELECT  if(a.cnt > 0,1,0)       AS alarm_flag\n       ,concat(\"资金号持仓市值总合<>总持仓市值的用户数量:\",a.cnt) AS alarm_data\nFROM\n(\n    SELECT  COUNT(case WHEN abs(round(total_investment,2) - round(total_investment_person,2))>0.01 THEN 1 end) AS cnt\n    from (\n    SELECT  client_id\n           ,cast(SUM(total_investment) as decimal(32,9)) as total_investment\n           ,MAX(total_investment_person)                 AS total_investment_person\n    FROM sahm_ads.ads_sa_settlement_account_property_finance_qi\n    WHERE ds = '${ds}'\n    GROUP BY  client_id\n    ) t\n) a",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "数据比对",
+      "monitor_name": "财务概览:资金号持仓市值总和=用户总持仓市值监控",
+      "alarm_rule_description": "数据准确性监控告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

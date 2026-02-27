@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-DAY",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_account_base_info_di",
+  "priority": "中",
+  "alarm_sql": "select if(a.cnt>1,1,0) as alarm_flag2,\n       concat(\"出现重复的资金账号数量:\",nvl(a.cnt,0)) as alarm_data2\nfrom \n(\n    select count(1) as cnt\n    from\n    (\n        select capital_account,count(1) as cnt\n        from sahm_ads.ads_sa_settlement_account_base_info_di  \n        where ds = '${ds}'\n        group by capital_account\n        having count(1) >1\n    )t\n) a;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据唯一性",
+      "monitor_name": "用户信息:资金账号唯一性校验",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_invoice_settlement\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] },{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

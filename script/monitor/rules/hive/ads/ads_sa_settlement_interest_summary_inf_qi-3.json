@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_interest_summary_inf_qi",
+  "priority": "中",
+  "alarm_sql": "select if(t1.s_cnt==t2.t_cnt,0,1) as alarm_flag3, \n       concat(\"ads表数量:\",nvl(t1.s_cnt,0),\",dwd表数量:\",nvl(t2.t_cnt,0),\",数量差:\",nvl(t1.s_cnt,0)-nvl(t2.t_cnt,0)) as alarm_data3\n  from \n(select count(1)  as s_cnt\nfrom sahm_ads.ads_sa_settlement_interest_summary_inf_qi\nwhere ds =  '${ds}' \n)t1 \njoin \n(\nselect count(1) as t_cnt\n    from\n    (\n      select client_id,account_owner_id,currency,MAX(interest_rate_id) interest_rate_id\n     from sahm_dwd.dwd_sas_ast_asset_money_balance_pat_di\n     where  ds = '${ds}'\n     group by client_id,account_owner_id,fund_account,currency\n    ) a\n     LEFT JOIN\n    (\n        SELECT  id\n               ,expanded_deposit_interest_rate\n               ,interest_rate_within_mortgage\n               ,interest_rate_within_market\n               ,interest_rate_without_market\n        FROM sahm_dwd.dwd_sas_agt_extended_interest_rate_di\n        WHERE ds = '${ds}'\n        AND delete_flag = 0\n    ) interest_rate\n    ON interest_rate.id = a.interest_rate_id\n    where nvl(interest_rate.interest_rate_within_mortgage,0)<>0\n    or nvl(interest_rate.interest_rate_within_market,0)<>0\n    or nvl(interest_rate.interest_rate_without_market,0)<>0\n)t2 on 1=1;",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag3",
+      "alarm_data_col": "alarm_data3",
+      "monitor_type": "数据比对",
+      "monitor_name": "利息利率:跨表比对校验数量是否一致",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

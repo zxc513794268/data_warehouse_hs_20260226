@@ -1,0 +1,47 @@
+CREATE EXTERNAL TABLE IF NOT EXISTS `sahm_ads`.`ads_sa_bss_report_daily_transcation_summary_di`(
+     `init_date`        STRING         COMMENT  '数据日期'
+    ,`trade_date`       INT            COMMENT  '交易日期'
+    ,`settlement_date`  INT            COMMENT  '结算日期'
+    ,`market`           STRING         COMMENT  '市场'
+    ,`stock_type`       STRING         COMMENT  '股票类型'
+    ,`money_type`       STRING         COMMENT  '币种'
+    ,`account_status`   STRING         COMMENT  '账户状态'
+    ,`client_type`      STRING         COMMENT  '客户类型'
+    ,`entrust_bs`       STRING         COMMENT  '买卖方向'
+    ,`broker`           STRING         COMMENT  '交易平台'
+    ,`gross_amount`     DECIMAL(32,9) COMMENT  '成交额'
+    ,`accrued_interest` DECIMAL(32,9) COMMENT  '买卖债卷利息'
+    ,`fare0`            decimal(32,9) COMMENT '佣金'
+    ,`fare1`            decimal(32,9) COMMENT '印花税'
+    ,`fare2`            decimal(32,9) COMMENT '交易费'
+    ,`fare3`            decimal(32,9) COMMENT '交易征费'
+    ,`fare4`            decimal(32,9) COMMENT '待用1'
+    ,`fare5`            decimal(32,9) COMMENT '待用2'
+    ,`fare6`            decimal(32,9) COMMENT '待用3'
+    ,`fare7`            decimal(32,9) COMMENT '待用4'
+    ,`fare8`            decimal(32,9) COMMENT '待用5'
+    ,`fare9`            decimal(32,9) COMMENT ''
+    ,`farex`            DECIMAL(32,9) COMMENT  '结算费'
+    ,`farey`            DECIMAL(32,9) COMMENT  ''
+    ,`net_amount`       DECIMAL(32,9) COMMENT  '净成交额'
+    ,`gross_buy`        DECIMAL(32,9) COMMENT  'HKEX平台的买入成交额'
+    ,`gross_sell`       DECIMAL(32,9) COMMENT  'HKEX平台的卖出成交额'
+    ,`bought`           DECIMAL(32,9) COMMENT  '不收印花税的买入成交额'
+    ,`sold`             DECIMAL(32,9) COMMENT  '不收印花税的卖出成交额'
+    ,`source_table`     STRING         COMMENT  '源表'
+    ,`created_time`     TIMESTAMP      COMMENT  '创建时间'
+    ,`updated_time`     TIMESTAMP      COMMENT  '更新时间'
+    ,`created_by`       STRING         COMMENT  '创建人'
+    ,`updated_by`       STRING         COMMENT  '更新人'
+    ,`is_va_etf`        INT            COMMENT  '股票是否虚拟货币'
+    ,`is_index_option`  INT            COMMENT  '股票是否指数期权'
+)
+COMMENT '沙特报表-10号报表'
+PARTITIONED BY (
+`ds` STRING)
+ROW FORMAT SERDE
+'org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe'
+STORED AS INPUTFORMAT
+'org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat'
+OUTPUTFORMAT
+'org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat';

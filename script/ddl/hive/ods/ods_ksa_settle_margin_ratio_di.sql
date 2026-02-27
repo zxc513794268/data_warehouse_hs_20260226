@@ -1,0 +1,48 @@
+create external table  sahm_ods.ods_ksa_settle_margin_ratio_di ( 
+`ID` string  COMMENT "None" ,
+`BALANCE_LOG_DATE` string  COMMENT "None" ,
+`TRADE_DATE` string  COMMENT "None" ,
+`MARGIN_RATIO_ID` string  COMMENT "None" ,
+`MARKET` string  COMMENT "None" ,
+`SECURITY_ID` string  COMMENT "None" ,
+`SECURITY_CODE` string  COMMENT "None" ,
+`SECURITY_NAME` string  COMMENT "None" ,
+`FINANCING_LIMIT` string  COMMENT "None" ,
+`MARGIN_RATIO` string  COMMENT "None" ,
+`PRICE_CEILING` string  COMMENT "None" ,
+`MARGIN_CTRL_TYPE` string  COMMENT "None" ,
+`OPERATOR_ID` string  COMMENT "None" ,
+`OPERATOR_NAME` string  COMMENT "None" ,
+`LOGIN_ID` string  COMMENT "None" ,
+`OPERATION_TIME` string  COMMENT "None" ,
+`NOTES` string  COMMENT "None" ,
+`EFFECTIVE_DATE` string  COMMENT "None" ,
+`EXPIRATION_DATE` string  COMMENT "None" ,
+`MONEY_TYPE` string  COMMENT "None" ,
+`MARGIN_SWITCH` string  COMMENT "None" ,
+`INIT_MARGIN_RATIO` string  COMMENT "None" ,
+`KEEP_MARGIN_RATIO` string  COMMENT "None" ,
+`SETTLE_MARGIN_RATIO` string  COMMENT "None" ,
+`SHORT_SWITCH` string  COMMENT "None" ,
+`INIT_SHORT_MARGIN_RATIO` string  COMMENT "None" ,
+`KEEP_SHORT_MARGIN_RATIO` string  COMMENT "None" ,
+`SHORT_INTEREST_RATE` string  COMMENT "None" ,
+`IB_SHORT_INTEREST_RATE` string  COMMENT "None" ,
+`SHORT_REMAINING_QUANTITY` string  COMMENT "None" ,
+`ACCOUNT_MARGIN_LIMIT_QUANTITY` string  COMMENT "None" ,
+`SHORT_INTEREST_DAYS` string  COMMENT "None" ,
+`SHORT_INTEREST_TYPE` string  COMMENT "None" ,
+`DATA_STATUS` string  COMMENT "None" ,
+`FEATURES` string  COMMENT "None" ,
+`CREATE_TIME` string  COMMENT "None" ,
+`UPDATE_TIME` string  COMMENT "None" ,
+`SHORT_MARGIN_RATIO` string  COMMENT "None" ,
+`SECURITY_STATUS` string  COMMENT "None" ,
+`MODE_TYPE` string  COMMENT "None" ,
+`PURCHASE_FORMULA_TYPE` string  COMMENT "购买力公式类型:0-无限制;1-现金购买力(目前只在沙股及IM比例为100%情况下有这一设定)" )
+comment ''
+partitioned by (ds string)
+row format serde 'org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe'
+stored as inputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat'
+outputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat'
+location 'oci://sahm-hs-onedata-prod@ax3kxp5i6fok/batch/sahm_ods/ods_ksa_settle_margin_ratio_di' 

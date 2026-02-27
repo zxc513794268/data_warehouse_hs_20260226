@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_account_property_finance_qi",
+  "priority": "中",
+  "alarm_sql": "SELECT  if(a.cnt > 0,1,0)       AS alarm_flag\n       ,concat(\"已交收金额+待交收金额<>账面结余的用户数量:\",a.cnt) AS alarm_data\nFROM\n(\n    SELECT  COUNT(case WHEN abs(round(sld_balance,2) - round(total_cash,2))>0.02 THEN 1 end) AS cnt\n    from (\n    SELECT  client_id\n           ,cast((SUM(settled_balance)+SUM(unsettled_balance)) as decimal(32,9)) AS sld_balance\n           ,MAX(settled_balance_person)                 AS total_cash\n    FROM sahm_ads.ads_sa_settlement_account_property_finance_qi\n    WHERE ds = '${ds}'\n    GROUP BY  client_id\n    ) t\n) a",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "数据比对",
+      "monitor_name": "财务概览:已交收金额+待交收金额=账面结余监控",
+      "alarm_rule_description": "业务监控告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

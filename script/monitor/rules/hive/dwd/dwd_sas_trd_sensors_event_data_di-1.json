@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-ODS-DWD-SENSORS",
+  "level": "dwd",
+  "table_name": "dwd_sas_trd_sensors_event_data_di",
+  "priority": "高",
+  "alarm_sql": "select if(coalesce(a.cnt,0)=0,1,0) as alarm_flag1,\n       \"dwd表数据量为0,确认ods表ods_ksa_sensors_event_data_di是否下载异常\" as alarm_data1\nFROM \n(\nSELECT count(1) as cnt FROM \n(select * from sahm_dwd.dwd_sas_trd_sensors_event_data_di \nWHERE ds='${ds}'\nLIMIT 100\n) t ) a",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据监控",
+      "monitor_name": "数据量监控确认神策数据下载是否正常",
+      "alarm_rule_description": "数据量为0时告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

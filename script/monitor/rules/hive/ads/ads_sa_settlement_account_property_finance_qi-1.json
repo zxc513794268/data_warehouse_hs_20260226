@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_account_property_finance_qi",
+  "priority": "中",
+  "alarm_sql": "select if(a.cnt>0,1,0) as alarm_flag1,\n       a.cnt as alarm_data1\n  from (\nselect count(1) as cnt from sahm_ads.ads_sa_settlement_account_property_finance_qi\n where ds = '${ds}'\n and (member_id is null or client_id is null )\n) a",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "空值",
+      "monitor_name": "财务概览:字段非空非零校验",
+      "alarm_rule_description": "用户号/客户号存在为null数据"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

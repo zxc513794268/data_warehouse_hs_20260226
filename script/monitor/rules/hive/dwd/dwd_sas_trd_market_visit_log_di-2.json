@@ -1,0 +1,34 @@
+{
+  "monitor_dag": "DWH-KSA-ODS-DWD-MANUAL-HQ-ES",
+  "level": "dwd",
+  "table_name": "dwd_sas_trd_market_visit_log_di",
+  "priority": "高",
+  "alarm_sql": "SELECT IF(diff_pst > 30, 1, 0)                                  AS alarm_flag1\n     , CONCAT('周同比访问量变化率超过30%，', '${ds}', '访问量：', cnt_curr, '，', DATE_SUB('${ds}', 7), '访问量：', cnt_last_week, '。周同比增长量：',\n              diff_cnt_wk,\n              '，周同比变化率：', diff_pst, '%')                  AS alarm_data1\n     , IF(diff_pst_yst > 20, 1, 0)                              AS alarm_flag2\n     , CONCAT('日环比访问量变化率超过20%，', '${ds}', '访问量：', cnt_curr, '，', DATE_SUB('${ds}', 1), '访问量：', cnt_yst, '。日环比增长量：',\n              diff_cnt_yst,\n              '，日环比变化率：', diff_pst_yst, '%')              AS alarm_data2\n     , `if`(cnt_curr < 20000000, 1, 0)                          AS alarm_flag3\n     , CONCAT('访问量低于2千万，', '${ds}', '访问量：', cnt_curr) AS alarm_data3\nFROM (SELECT cnt_curr\n           , cnt_last_week\n           , cnt_yst\n           , ABS(cnt_curr - cnt_last_week)                                                             AS diff_cnt_wk\n           , ABS(cnt_curr - cnt_yst)                                                                   AS diff_cnt_yst\n           , ROUND(ABS(cnt_curr - cnt_last_week) / `if`(cnt_last_week = 0, 1, cnt_last_week) * 100, 2) AS diff_pst\n           , ROUND(ABS(cnt_curr - cnt_yst) / IF(cnt_yst = 0, 1, cnt_yst) * 100, 2)                     AS diff_pst_yst\n      FROM (SELECT COUNT(*)\n                       AS cnt_curr\n            FROM sahm_dwd.dwd_sas_trd_market_visit_log_di\n            WHERE ds = '${ds}') curr\n               CROSS JOIN (SELECT COUNT(*) AS cnt_last_week\n                           FROM sahm_dwd.dwd_sas_trd_market_visit_log_di\n                           WHERE ds = DATE_SUB('${ds}', 7)) lst\n               CROSS JOIN (SELECT COUNT(*)\n                                      AS cnt_yst\n                           FROM sahm_dwd.dwd_sas_trd_market_visit_log_di\n                           WHERE ds = DATE_SUB('${ds}', 1)) yst) t",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据量",
+      "monitor_name": "同步行情es数据量周同比波动监控",
+      "alarm_rule_description": "周同比访问量变化率超过30%就告警"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据量",
+      "monitor_name": "同步行情es数据量日环比波动监控",
+      "alarm_rule_description": "日环比访问量变化率超过20%就告警"
+    },
+    {
+      "alarm_flag_col": "alarm_flag3",
+      "alarm_data_col": "alarm_data3",
+      "monitor_type": "数据量",
+      "monitor_name": "同步行情es数据量是否小于2千万监控",
+      "alarm_rule_description": "同步行情es数据量小于2千万就告警"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

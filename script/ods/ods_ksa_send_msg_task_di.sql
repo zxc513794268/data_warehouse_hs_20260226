@@ -1,0 +1,30 @@
+SELECT 
+ id,
+    comm_type,
+    comm_sub_type,
+    biz_category,
+    task_name,
+    sender_id,
+    msg_template_id,
+    send_type,
+    send_option,
+    receiver_type,
+    receiver_value,
+    expect_send_time,
+    do_send_time,
+    total_count,
+    success_count,
+    status,
+    expire_date,
+    created_date,
+    created_by,
+    updated_date,
+    updated_by,
+    flag_bit,
+    features,
+    member_type,
+    activity_id,
+    statistics 
+ FROM  hs_msgcenter.send_msg_task
+ WHERE (updated_date >= '{{ ds }}') 
+ AND  \$CONDITIONS 

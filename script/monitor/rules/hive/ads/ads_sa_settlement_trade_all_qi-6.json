@@ -1,0 +1,21 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_trade_all_qi",
+  "priority": "高",
+  "alarm_sql": "select if(a.cnt>0,1,0) as alarm_flag1,\n       concat(\"证券各项费用汇总异常数据量:\",coalesce(a.cnt,0)) as alarm_data1\n  from \n(select \ncount(case when item_type=1 and data_type=1 and abs(settle_balance-balance)<> abs(fare0+fare1+fare2+fare3+fare4+fare5+fare6+fare7+fare8+fare9+farex+fare10) then 1  end ) as cnt\n  from sahm_ads.ads_sa_settlement_trade_all_qi    \n where ds= '${ds}' \n )a \n;\n",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据校验",
+      "monitor_name": "交易费用汇总监控",
+      "alarm_rule_description": "业务监控:各项费用与|交收金额-交易金额|差值不一致,严重告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

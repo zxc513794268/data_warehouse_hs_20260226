@@ -1,0 +1,36 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-DAY",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_trade_all_di",
+  "priority": "高",
+  "alarm_sql": "select if(nvl(t1.cnt,0)==nvl(t2.cnt,0),0,1) as alarm_flag1, \n       concat(\"结算-ads表交易用户数量:\",nvl(t1.cnt,0),\",dwd表交易用户数量:\",nvl(t2.cnt,0),\",交易用户数量差:\",nvl(t1.cnt,0)-nvl(t2.cnt,0)) as alarm_data1,\n       if(nvl(t1.total_balance,0)==nvl(t2.total_balance,0),0,1) as alarm_flag2, \n       concat(\"结算-ads表交易金额:\",nvl(t1.total_balance,0),\",dwd表交易金额:\",nvl(t2.total_balance,0),\",交易金额差:\",nvl(t1.total_balance,0)-nvl(t2.total_balance,0)) as alarm_data2,\n       if(nvl(t1.settle_balance,0)==nvl(t2.settle_balance,0),0,1) as alarm_flag3, \n       concat(\"结算-ads表交收金额:\",nvl(t1.settle_balance,0),\",dwd表交收金额:\",nvl(t2.settle_balance,0),\",交收金额差:\",nvl(t1.settle_balance,0)-nvl(t2.settle_balance,0)) as alarm_data3\n from \n(select count(1) as cnt,nvl(sum(balance),0) as total_balance,nvl(sum(settle_balance),0) as settle_balance\nfrom sahm_ads.ads_sa_settlement_trade_all_di\nwhere ds =  '${ds}'  and nvl(item_type,1)=1 and data_type=2\n)t1 \njoin \n(\nselect sum(cnt) as cnt,nvl(sum(total_balance),0) as total_balance,nvl(sum(settle_balance),0) as settle_balance\n from \n  (\nselect count(1) as cnt,sum(total_balance) as total_balance,sum(settle_balance) as settle_balance \nfrom (\nselect member_id,client_id,account_owner_id,balance_log_date,fund_account,sequence_no,stock_code,stock_name,stock_name_en,stock_type,stock_plate,money_type,exchange_type,entrust_bs,trade_date,settlement_date,sum(amount) as total_balance,sum(current_settle_net_amount) as settle_balance\nfrom sahm_dws.dws_sas_trd_settlement_trade_detail_di \nwhere settlement_date='${ds}' and  settlement_date=balance_log_date and exchange_type='SA' and settlement_status in (1,6)\n group by member_id,client_id,account_owner_id,balance_log_date,fund_account,sequence_no,stock_code,stock_name,stock_name_en,stock_type,stock_plate,money_type,exchange_type,entrust_bs,trade_date,settlement_date\n) t\nunion all\nselect count(1) as cnt,sum(balance) as total_balance,sum(clear_balance) as settle_balance \nfrom (\n    select exchange_type, gloss_amount as balance,settle_amount as clear_balance,trade_date\n           ,FROM_UNIXTIME(UNIX_TIMESTAMP(cast (money_settle_date as string), 'yyyyMMdd'), 'yyyy-MM-dd')     AS date_back_fund\n           ,FROM_UNIXTIME(UNIX_TIMESTAMP(cast (holding_settle_date as string), 'yyyyMMdd'), 'yyyy-MM-dd')   AS date_back_stk\n           ,ds\n    from sahm_dwd.dwd_sas_trd_trade_view_for_app_di\n    where ds<='${ds}' and ds>=date_sub('${ds}',20) and status in (1,5)\n    ) a\nwhere exchange_type='P' \nand (date_back_fund = (select \n                trade_date as us_settle_date\n            from sahm_dwd.dwd_sas_trd_money_account_balance_log_di\n            where ds ='${ds}'\n            and transfer_biz_type = 82\n            and currency = 'USD' limit 1\n                       ) \n     or  date_back_stk = (select \n                trade_date as us_settle_date\n            from sahm_dwd.dwd_sas_trd_money_account_balance_log_di\n            where ds ='${ds}'\n            and transfer_biz_type = 82\n            and currency = 'USD' limit 1\n                         )\n     )\n\n  ) a1\n) t2 on 1=1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验已结算条数",
+      "alarm_rule_description": "结算类型:将ads的与dws的表的结算数据量进行对比"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验已结算数据的总交易金额",
+      "alarm_rule_description": "结算类型：将ads的与dws的表的总交易额进行对比"
+    },
+    {
+      "alarm_flag_col": "alarm_flag3",
+      "alarm_data_col": "alarm_data3",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验已结算数据的总交收金额",
+      "alarm_rule_description": "结算类型：将ads的与dws的表的总交收额进行对比"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_invoice_settlement\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] },{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

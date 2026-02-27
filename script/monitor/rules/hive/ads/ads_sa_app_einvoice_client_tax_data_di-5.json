@@ -1,0 +1,23 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_app_einvoice_client_tax_data_di",
+  "priority": "中",
+  "alarm_sql": "select if(t1.item_cnt != t2.item_cnt or t1.account_cnt != t2.account_cnt, 1, 0) as alarm_flag1\n     , (case\n            when t1.item_cnt != t2.item_cnt\n                then concat('发票数量跟交易流水数量不一致，发票数量：', t1.item_cnt, '交易流水数量：', t2.item_cnt)\n            when t1.account_cnt != t2.account_cnt then concat('发票用户数量跟交易流水用户数量不一致，发票用户数量：',\n                                                              t1.account_cnt, '交易流水用户数量：', t2.account_cnt)\n            else '正常' end)                                                        as alarm_data1\nfrom (select count(*) as item_cnt, count(distinct account_owner_id) as account_cnt\n      from sahm_ads.ads_sa_app_einvoice_client_tax_data_di\n      where ds = '${ds}') t1\n         cross join\n     (select count(*) as item_cnt, count(distinct account_owner_id) as account_cnt\n      from (select account_owner_id\n            from sahm_dwd.dwd_sas_trd_trade_view_for_app_di\n            where ds = '${ds}'\n              and status != 7\n              and (CASE WHEN exchange_type = 'SA' THEN farex WHEN exchange_type = 'P' THEN fare9 END) != 0\n            union all\n            select account_owner_id\n            FROM sahm_dwd.dwd_sas_trd_money_account_balance_log_di a\n            where ds = '${ds}'\n              and transfer_biz_type in\n                  ('502', '511', '513', '515', '521', '522', '523', '524', '526', '559', '538', '551', '553', '555',\n                   '557',\n                   '561',\n                   '567', '569',\n                   '571', '573', '105','576')\n              and add_amount != 0\n              AND status != 7 and status <> -99)t) t2",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "准确性",
+      "monitor_name": "发票数据量及用户量跟dwd比对",
+      "alarm_rule_description": "发票数据量及用户量跟dwd比对"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "发票",
+  "feishu_on_normal": 1,
+  "is_break": 1,
+  "style_confs": "[ { \"group\": \"group_invoice_settlement\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] },  { \"group\": \"group_invoice\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_invoice\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

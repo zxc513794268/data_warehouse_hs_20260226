@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-CRM",
+  "level": "ads",
+  "table_name": "ads_sa_crm_cps_user_data_di",
+  "priority": "高",
+  "alarm_sql": "select if(t.cnt>0,1,0) as alarm_flag1,\n        concat(\"异常用户数量:\",coalesce(t.cnt,0),\",MemberId清单:\",t.memberIdSet) as alarm_data1\nfrom\n(\nselect count( case when deposit_attribution_channel is null and net_balance_total>0 then member_id end) as cnt\n,CONCAT_WS(',',COLLECT_SET(case when deposit_attribution_channel is null and net_balance_total>0 then member_id end)) as memberIdSet\n    from sahm_ads.ads_sa_crm_cps_user_data_di \n    where ds =  '${ds}'\n    and update_date>=add_months('${ds}',-6)  ) t",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "入资用户质检",
+      "monitor_name": "入资用户是否缺失入资归因渠道",
+      "alarm_rule_description": "入资用户是否缺失入资归因渠道"
+    }
+  ],
+  "alarm_recipients": "Leopold,Byron",
+  "style_confs": "[{ \"group\": \"group_cps\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"]}]",
+  "timely": "batch"
+}

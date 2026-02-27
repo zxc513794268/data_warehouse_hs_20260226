@@ -1,0 +1,23 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_app_einvoice_client_tax_data_di",
+  "priority": "中",
+  "alarm_sql": "select if(vat_cal_diff > 0, 1, 0)       as alarm_flag1\n     , concat('vat费用最大差异:', vat_cal_diff) as alarm_data1\nfrom (SELECT max(abs(saudi_unit_price_sum_total_vat - round(saudi_unit_price_sum_total * 0.15,2))) AS vat_cal_diff\n      FROM sahm_ads.ads_sa_app_einvoice_client_tax_data_di\n      WHERE ds = '${ds}') t",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "准确性",
+      "monitor_name": "vat汇率是否满足15%",
+      "alarm_rule_description": "vat汇率是否满足15%"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "发票",
+  "feishu_on_normal": 1,
+  "is_break": 1,
+  "style_confs": "[ { \"group\": \"group_invoice_settlement\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] },  { \"group\": \"group_invoice\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_invoice\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

@@ -1,0 +1,19 @@
+{
+    "monitor_dag": "DWH-KSA-ADS-EMAIL",
+    "level": "ads",
+    "table_name": "ads_sa_email_business_situation_data_mi",
+    "priority": "高",
+    "alarm_sql": "SELECT `if`(COUNT(1) > 0, 1, 0) AS alarm_flag , COUNT(1)                 AS alarm_data FROM (SELECT SUM(cur_reg_pnum)                                 AS cur_reg_pnum , SUM(cur_open_pnum)                                AS cur_open_pnum , SUM(cur_first_asset_in_pnum)                      AS cur_first_asset_in_pnum , FORMAT_NUMBER(SUM(cur_first_asset_in_balance), 2) AS cur_first_asset_in_balance , FORMAT_NUMBER(SUM(cur_asset_in_balance), 2)       AS cur_asset_in_balance , MAX(total_reg_pnum)                               AS total_reg_pnum , MAX(total_open_pnum)                              AS total_open_pnum , MAX(total_asset_in_pnum)                          AS total_asset_in_pnum , FORMAT_NUMBER(MAX(total_asset_in_balance), 2)     AS total_asset_in_balance , MAX(total_asset_out_pnum)                         AS total_asset_out_pnum , FORMAT_NUMBER(MAX(total_asset_out_balance), 2)    AS total_asset_out_balance , FORMAT_NUMBER(MAX(total_income_settle), 2)        AS total_income_settle FROM sahm_ads.ads_sa_email_business_situation_data_di WHERE ds BETWEEN DATE_FORMAT('${ds}', 'yyyy-MM-01') AND '${ds}') d LEFT JOIN (SELECT cur_reg_pnum , cur_open_pnum , cur_first_asset_in_pnum , FORMAT_NUMBER(cur_first_asset_in_balance, 2) AS cur_first_asset_in_balance , FORMAT_NUMBER(cur_asset_in_balance, 2)       AS cur_asset_in_balance , total_reg_pnum , total_open_pnum , total_asset_in_pnum , FORMAT_NUMBER(total_asset_in_balance, 2)     AS total_asset_in_balance , total_asset_out_pnum , FORMAT_NUMBER(total_asset_out_balance, 2)    AS total_asset_out_balance , FORMAT_NUMBER(total_income_settle, 2)        AS total_income_settle FROM sahm_ads.ads_sa_email_business_situation_data_mi WHERE ds = SUBSTR('${ds}', 1, 7) ) m ON 1 = 1 WHERE d.cur_reg_pnum <> m.cur_reg_pnum OR d.cur_open_pnum <> m.cur_open_pnum OR d.cur_first_asset_in_pnum <> m.cur_first_asset_in_pnum OR d.cur_first_asset_in_balance <> m.cur_first_asset_in_balance OR d.cur_asset_in_balance <> m.cur_asset_in_balance OR d.total_reg_pnum <> m.total_reg_pnum OR d.total_open_pnum <> m.total_open_pnum OR d.total_asset_in_pnum <> m.total_asset_in_pnum OR d.total_asset_in_balance <> m.total_asset_in_balance OR d.total_asset_out_pnum <> m.total_asset_out_pnum OR d.total_asset_out_balance <> m.total_asset_out_balance OR d.total_income_settle <> m.total_income_settle;",
+    "schedule_frequency": "DAY",
+    "rules_desc": [
+        {
+            "alarm_flag_col": "alarm_flag",
+            "alarm_data_col": "alarm_data",
+            "monitor_type": "[数据一致性]校验异常",
+            "monitor_name": "[日月经营邮件数据]一致性校验",
+            "alarm_rule_description": "日月经营邮件数据一致性比对"
+        }
+    ],
+    "alarm_recipients": "junpeng",
+    "timely": "batch"
+}

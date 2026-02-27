@@ -1,0 +1,30 @@
+SELECT 
+ id,
+    funds_account,
+    account_number,
+    trade_date,
+    settlement_date,
+    statement_date,
+    date_type,
+    reference,
+    item_code,
+    item_english,
+    item_chinese,
+    item_chinese_tradition,
+    item_type,
+    series,
+    ccy,
+    units,
+    transaction_type,
+    move_date_time,
+    table_id,
+    table_name,
+    status,
+    remark,
+    created_time,
+    updated_time,
+    created_by,
+    updated_by 
+ FROM  hs_fund_ows.statement_shares_info
+ WHERE  statement_date='{{ ds }}'
+  AND  \$CONDITIONS 

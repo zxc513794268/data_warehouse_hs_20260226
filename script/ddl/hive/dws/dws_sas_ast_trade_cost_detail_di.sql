@@ -1,0 +1,66 @@
+CREATE EXTERNAL TABLE `sahm_dws`.`dws_sas_ast_trade_cost_detail_di`
+(
+    init_date STRING COMMENT '数据日期',
+    id STRING COMMENT 'holding_cost_log主键id',
+    account_owner_id  STRING COMMENT 'BSS号',
+    client_id STRING COMMENT '恒生号',
+    member_id STRING COMMENT '用户ID',
+    hs_no STRING COMMENT '华盛号/sahm_id',
+    asset_account_id STRING  COMMENT '证券号',
+    fund_account STRING COMMENT '资金号',
+    exchange_type STRING COMMENT '市场:P/SA',
+    money_type STRING COMMENT '币种:USD/SAR',
+    order_id STRING COMMENT '订单id',
+    order_status STRING COMMENT '订单状态(0:正常,2:全成,3:拒绝,4:撤销,5:过期,-99:删除)',
+    from_source_id STRING COMMENT '交易数据为委托ID，其余为业务id',
+    from_source_sub_id STRING COMMENT '委托成交表FROM_SOURCE_ID',
+    sequence_no STRING COMMENT '交易流水号',
+    entrust_bs  STRING COMMENT '买卖方向:1-买入开仓,2-卖出平仓,3-买入平仓,4-卖出开仓',
+    entrust_type STRING COMMENT '委托类型',
+    entrust_way STRING COMMENT '委托属性',
+    from_source_type STRING COMMENT '源类型',
+    data_type STRING COMMENT '数据类型:1-交易(包括行权),2-非交易',
+    assignment_type int COMMENT '期权行权指派流水标记：1-是，0-非',
+    flag_bit int COMMENT '位移标记',
+    transfer_biz_type STRING COMMENT '业务类型',
+    balance_log_date STRING COMMENT '营业日',
+    trade_date STRING COMMENT '交易日期',
+    trade_time STRING COMMENT '交易时间(均为沙特时间)',
+    stock_code STRING COMMENT '股票',
+    is_first_open int COMMENT '是否阶段首次开仓：1-是，0-否',
+	is_wearing int COMMENT '是否穿仓：1-是，0-否',
+    operate_type int  COMMENT '变动类型',
+    add_share DECIMAL(32,9) COMMENT '本次操作数量,区分正负',
+    price DECIMAL(32,9) COMMENT '单价',
+    bfo_current_share DECIMAL(32,9)  COMMENT '操作前持仓数量',
+    bfo_avg_cost_price DECIMAL(32,9)  COMMENT '操作前移动平均成本价',
+    bfo_avg_cost_price_with_fee DECIMAL(32,9)  COMMENT '操作前移动平均成本价含费',
+    end_current_share DECIMAL(32,9)  COMMENT '操作后持仓数量',
+    end_avg_cost_price DECIMAL(32,9)  COMMENT '操作后移动平均成本价',
+    end_avg_cost_price_with_fee DECIMAL(32,9)  COMMENT '操作后移动平均成本价含费',
+    last_end_price_with_fee DECIMAL(32,9)  COMMENT '同资金号同股票上一条流水的操作后移动平均成本价含费',
+    entrust_fee DECIMAL(32,9) COMMENT '交易日内委托单成交费用',
+    fee DECIMAL(32,9) COMMENT '费用(委托单均摊)',
+    amount DECIMAL(32,9) COMMENT '交易金额(交易业务,不含费用)',
+    proceeds DECIMAL(32,9) COMMENT '流水金额(交易金额+费用)',
+    cost_change DECIMAL(32,9) COMMENT '成本基础变动值',
+	current_cost DECIMAL(32,9) COMMENT '当前成本基础',
+    realized_pnl DECIMAL(32,9) COMMENT '已实现盈亏金额',
+    up_order_id  STRING COMMENT '排序id',
+    status STRING COMMENT '状态',
+    features STRING COMMENT '扩展json数据结构',
+    contract_size STRING COMMENT '合约乘数',
+    fix_amount DECIMAL(32,9) COMMENT '调整金额',
+    entrust_full_qty DECIMAL(32,9) COMMENT '委托全成数量',
+    last_send_time STRING COMMENT '最新发送时间',
+    created_time string COMMENT '创建时间',
+    updated_time string COMMENT '更新时间'
+)comment '交易成本收益流水表'
+PARTITIONED BY (
+ `ds` STRING)
+ROW FORMAT SERDE
+ 'org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe'
+STORED AS INPUTFORMAT
+ 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat'
+OUTPUTFORMAT
+ 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat';

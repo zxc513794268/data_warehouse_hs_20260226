@@ -1,0 +1,8 @@
+.DS_Store
+script/ddl/sr/ads/ads_sa_data_client_trade_detail_data_di.sql
+airflow/plugins/utils/phone_bot.py
+script/ods/ods_sa_ad_report_daily_di.py
+script/ads/ads_get_sahm_dividend.py
+script/ads/ads_get_sahm_preview.py
+script/ads/ads_get_sahm_stock_info.py
+script/dim/dim_sa_trade_date_df.py

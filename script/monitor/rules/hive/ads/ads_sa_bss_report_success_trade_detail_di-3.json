@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_success_trade_detail_di",
+  "priority": "中",
+  "alarm_sql": "select if(t1.s_cnt==t2.t_cnt,0,1) as alarm_flag3, \n       t1.s_cnt-t2.t_cnt as alarm_data3\n  from \n(select count(1) as s_cnt\nfrom sahm_ads.ads_sa_bss_report_success_trade_detail_di\nwhere ds =  '${ds}' \n)t1 \njoin \n(\nselect count(1) as t_cnt\n from sahm_dws.dws_sas_trd_client_success_entrust_di\nwhere  ds = '${ds}' and  status !=-99 \n)t2 on 1=1\n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag3",
+      "alarm_data_col": "alarm_data3",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨层级数据比对",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

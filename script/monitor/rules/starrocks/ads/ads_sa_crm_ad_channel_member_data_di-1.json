@@ -1,0 +1,21 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-CRM",
+  "level": "ads",
+  "db_type":"starrocks",
+  "table_name": "ads_sa_crm_ad_channel_member_data_di",
+  "priority": "高",
+  "alarm_sql": "SELECT\n    if(t.cnt>0,0,1) as alarm_flag1\n,concat(\"日期${ds}中离线侧数据数量:\",t.cnt) as alarm_data1\nfrom (\nSELECT \ncount(case when ad_type=2 then 1 end) as cnt \nFROM sahm_ads.view_ads_sa_crm_ad_channel_member_data_di\nwhere init_date='${ds}'\n) t\n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "非空检查",
+      "monitor_name": "af物化视图结果离线类型检查",
+      "alarm_rule_description": "af物化视图结果离线类型检查,合并数据中无离线数据,请即时确认"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "style_confs": "[{ \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"]}]",
+  "timely": "batch"
+}

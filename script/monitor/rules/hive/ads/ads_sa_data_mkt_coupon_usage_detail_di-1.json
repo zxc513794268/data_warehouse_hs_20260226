@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-DATA",
+  "level": "ads",
+  "table_name": "ads_sa_data_mkt_coupon_usage_detail_di",
+  "priority": "高",
+  "alarm_sql": "SELECT `if`(COUNT(1) > 0, 1, 0)                          AS alarm_flag\n     , CONCAT('卡券使用后30天内无交易用户数:', COUNT(1)) AS alarm_data\nFROM sahm_ads.ads_sa_data_mkt_coupon_usage_detail_di\nWHERE ds = '${ds}'\n  AND SUBSTR(exchanged_time, 1, 10) <= DATE_FORMAT(DATE_SUB('${ds}', 30), 'yyyy-MM-dd')\n  AND facilitate_trade_status = 0;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "数据业务规则校验",
+      "monitor_name": "数据业务规则校验",
+      "alarm_rule_description": "已兑换卡券30天内无交易用户数!"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch"
+}

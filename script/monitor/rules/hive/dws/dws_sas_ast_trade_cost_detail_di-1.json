@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_ast_trade_cost_detail_di",
+  "priority": "高",
+  "alarm_sql": "select if(nvl(t1.t_cnt,0)==nvl(t2.t_cnt,0),0,1) as alarm_flag1, \n       concat(\"dws表数量:\",nvl(t1.t_cnt,0),\",dwd表有效数量:\",nvl(t2.t_cnt,0),\",数量差:\",nvl(t1.t_cnt,0)-nvl(t2.t_cnt,0)) as alarm_data1\n  from \n(select (count(1) - count(case when is_wearing=1 then 1 end)/2 ) as t_cnt\nfrom sahm_dws.dws_sas_ast_trade_cost_detail_di\nwhere ds =  '${ds}' \n)t1 \njoin \n(\nselect count(1) as t_cnt\nfrom sahm_dwd.dwd_sa_ast_holding_cost_log_di where ds= '${ds}' \nand status <> -99 and from_source_type<>85\n)t2 on 1=1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨层级数据比对",
+      "alarm_rule_description": "将dws的与dwd的表的数据量进行对比"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

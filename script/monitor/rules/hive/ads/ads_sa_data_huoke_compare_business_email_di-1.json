@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-DATA",
+  "level": "ads",
+  "table_name": "ads_sa_data_huoke_compare_business_email_di",
+  "priority": "高",
+  "alarm_sql": "SELECT `if`(a.cur_reg_pnum <> b.cur_reg_pnum\n                OR a.cur_open_pnum <> b.cur_open_pnum\n                OR a.cur_first_asset_in_pnum <> b.cur_first_asset_in_pnum\n                OR COALESCE(a.cur_first_asset_in_balance / b.cur_first_asset_in_balance, 0) <= 0.95\n                OR COALESCE(a.cur_first_asset_in_balance / b.cur_first_asset_in_balance, 0) >= 1.15\n                OR a.cur_asset_in_pnum <> b.cur_asset_in_pnum\n                OR COALESCE(a.cur_asset_in_balance / b.cur_asset_in_balance, 0) <= 0.95\n                OR COALESCE(a.cur_asset_in_balance / b.cur_asset_in_balance, 0) >= 1.15\n    , 1, 0) AS alarm_flag\n     , CONCAT_WS(';\\n',\n                 CONCAT('当日注册人数: data-', a.cur_reg_pnum, ',email-', b.cur_reg_pnum),\n                 CONCAT('当日开户人数: data-', a.cur_open_pnum, ',email-', b.cur_open_pnum),\n                 CONCAT('当日首入资人数: data-', a.cur_first_asset_in_pnum, ',email-', b.cur_first_asset_in_pnum),\n                 CONCAT('当日首入资金额: data-', FORMAT_NUMBER(a.cur_first_asset_in_balance, 2), ',email-',\n                        FORMAT_NUMBER(b.cur_first_asset_in_balance, 2)),\n                 CONCAT('当日入资人数: data-', a.cur_asset_in_pnum, ',email-', b.cur_asset_in_pnum),\n                 CONCAT('当日入资金额: data-', FORMAT_NUMBER(a.cur_asset_in_balance, 2), ',email-',\n                        FORMAT_NUMBER(b.cur_asset_in_balance, 2))\n       )    AS alarm_data\nFROM (\n         SELECT COUNT_IF(is_first_reg = 1)    AS cur_reg_pnum\n              , COUNT_IF(is_first_open = 1)   AS cur_open_pnum\n              , COUNT_IF(is_first_assets = 1) AS cur_first_asset_in_pnum\n              , SUM(first_assets_balance)     AS cur_first_asset_in_balance\n              , COUNT_IF(is_assets = 1)       AS cur_asset_in_pnum\n              , SUM(assets_balance)           AS cur_asset_in_balance\n         FROM sahm_ads.ads_sa_data_client_channel_detail_huoke_di\n         WHERE ds = '${ds}'\n     ) a\nLEFT JOIN (\n              SELECT cur_reg_pnum\n                   , cur_open_pnum\n                   , cur_first_asset_in_pnum\n                   , cur_first_asset_in_balance\n                   , cur_asset_in_pnum\n                   , cur_asset_in_balance\n              FROM sahm_ads.ads_sa_email_business_situation_data_di\n              WHERE ds = '${ds}'\n          ) b\nON 1 = 1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "数据一致性比对",
+      "monitor_name": "data看板获客&日经营邮件数据比对",
+      "alarm_rule_description": "data看板获客&日经营邮件数据比对有差异且超过所设阈值!"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "style_confs": "[{ \"group\": \"group_tar\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"]}]",
+  "timely": "batch"
+}

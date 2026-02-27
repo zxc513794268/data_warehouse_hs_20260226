@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_ast_trade_cost_detail_di",
+  "priority": "高",
+  "alarm_sql": "select if(t1.cnt=0,0,1) as alarm_flag1, \n       concat(\"监控业务加券类型价格为0数据:\",nvl(t1.cnt,0),\"加券类型总数据量:\",nvl(t1.cnt,0),\",沙股数据(不为0异常):\",nvl(t1.cnt_sa,0),\",美股数据(美股当前允许该类数据):\",nvl(t1.cnt_us,0)) as alarm_data1\n  from \n(select\ncount(case when from_source_type=65 and add_share>0  then 1 end) as cnt_all\n,count(case when from_source_type=65 and add_share>0 and price=0 then 1 end) as cnt\n,count(case when exchange_type='SA' and from_source_type=65 and add_share>0 and price=0 then 1 end) as cnt_sa\n,count(case when exchange_type='P' and from_source_type=65 and add_share>0 and price=0 then 1 end) as cnt_us\nfrom sahm_dws.dws_sas_ast_trade_cost_detail_di\nwhere ds =  '${ds}' \n)t1",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据准确性校验",
+      "monitor_name": "加券价格为0监控",
+      "alarm_rule_description": "加券价格为0异常告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

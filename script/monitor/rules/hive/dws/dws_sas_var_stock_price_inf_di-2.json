@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_var_stock_price_inf_di",
+  "priority": "高",
+  "alarm_sql": "SELECT  if(MAX(cnt) > 1,1,0) AS alarm_flag2\n       ,count_if(cnt > 1)    AS alarm_data2\nFROM\n(\n\tSELECT  market_type\n\t       ,stock_code\n\t       ,COUNT(1) AS cnt\n\tFROM sahm_dws.dws_sas_var_stock_price_inf_di\n\tWHERE ds = '${ds}'\n\tGROUP BY  market_type\n\t         ,stock_code\n);",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据唯一性",
+      "monitor_name": "数据唯一性校验",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

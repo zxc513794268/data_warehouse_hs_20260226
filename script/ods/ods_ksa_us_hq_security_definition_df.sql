@@ -1,0 +1,30 @@
+SELECT 
+ id,
+    security_code,
+    market_type,
+    type,
+    is_china_biotics,
+    cn_name,
+    en_name,
+    cn_spell,
+    cn_spell_abbr,
+    business,
+    create_time,
+    update_time,
+    common_name1,
+    common_name2,
+    valid_status,
+    security_status,
+    cn_name_td,
+    expire_date,
+    last_transaction_date,
+    listing_date,
+    strike_price,
+    cp_flag,
+    search_text_en,
+    arab_name,
+    search_text_arab,
+    shariah_flag 
+ FROM  hs_us_hq.us_security_definition
+ WHERE  1=1
+  AND  \$CONDITIONS 

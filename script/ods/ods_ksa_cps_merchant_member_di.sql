@@ -1,0 +1,32 @@
+SELECT 
+ id,
+    merchant_id,
+    channel_id,
+    member_id,
+    rule_type,
+    rule_id,
+    status,
+    stage,
+    progress,
+    reg_time,
+    open_account_time,
+    first_deposit_time,
+    first_trade_time,
+    qualified,
+    qualified_time,
+    settled_status,
+    settled_time,
+    locked_status,
+    locked_time,
+    start_date,
+    end_date,
+    deleted,
+    features,
+    features_version,
+    created_by,
+    created_time,
+    updated_by,
+    updated_time 
+ FROM  hs_cps.merchant_member
+ WHERE  (updated_time >= '{{ ds }}')
+  AND  \$CONDITIONS 

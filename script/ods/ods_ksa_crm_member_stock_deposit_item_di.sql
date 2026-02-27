@@ -1,0 +1,30 @@
+SELECT 
+ id,
+    stock_deposit_id,
+    member_id,
+    market,
+    stock_code,
+    stock_name,
+    quantity,
+    cost_price,
+    close_price,
+    settle_amount,
+    vat_amount,
+    status,
+    transfer_status,
+    flag_bit,
+    features,
+    features_version,
+    commission,
+    reduce_commission,
+    created_by,
+    created_date,
+    updated_by,
+    updated_date,
+    support_part_settlement,
+    branch,
+    settlement_quantity,
+    cancel_quantity 
+ FROM  hs_stock.member_stock_deposit_item
+ WHERE  (updated_date >= '{{ ds }}')
+  AND  \$CONDITIONS 

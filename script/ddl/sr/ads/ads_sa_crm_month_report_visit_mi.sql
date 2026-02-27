@@ -1,0 +1,35 @@
+CREATE TABLE `ads_sa_crm_month_report_visit_mi`
+(
+    `member_id`                varchar(65533) NULL COMMENT "用户id",
+    `hs_no`                    varchar(65533) NULL COMMENT "华盛号",
+    `month`                    varchar(65533) NULL COMMENT "月份",
+    `rep_obj`                  varchar(65533) NULL COMMENT "上报对象",
+    `client_name`              varchar(65533) NULL COMMENT "用户姓名",
+    `eng_client_name`          varchar(65533) NULL COMMENT "英文姓名",
+    `client_type`              varchar(65533) NULL COMMENT "客户类型 001-大陆用户 002-香港客户 003-香港员工",
+    `channel`                  varchar(65533) NULL COMMENT "使用终端",
+    `product_name`             varchar(65533) NULL COMMENT "产品名称",
+    `product_type`             varchar(65533) NULL COMMENT "产品类型",
+    `addr`                     varchar(65533) NULL COMMENT "主要地址",
+    `addr_2`                   varchar(65533) NULL COMMENT "地址2",
+    `addr_3`                   varchar(65533) NULL COMMENT "地址3",
+    `city`                     varchar(65533) NULL COMMENT "所在市",
+    `state`                    varchar(65533) NULL COMMENT "所在区",
+    `zip`                      varchar(65533) NULL COMMENT "邮政编码",
+    `country`                  varchar(65533) NULL COMMENT "客户国家标识",
+    `percentage` decimal128(22, 7) NULL COMMENT "港股阶梯计价",
+    `unit`                     int(11) NULL COMMENT "上报单位",
+    `money_type`               varchar(65533) NULL COMMENT "币种",
+    `pay_amt` decimal128(22, 7) NULL COMMENT "规格价格",
+    `real_amt` decimal128(22, 7) NULL COMMENT "实付价格",
+    `month_unit`               varchar(65533) NULL COMMENT "月单位",
+    `start_time`               varchar(65533) NULL COMMENT "使用行情开始时间",
+    `end_time`                 varchar(65533) NULL COMMENT "使用行情结束时间",
+    `free_flag`                varchar(65533) NULL COMMENT "",
+    `version_type`             int(11) NULL COMMENT "版本标识 1之前版本 2全美交易所版本",
+    `is_professional_investor` int(11) NULL COMMENT "是否专业投资者 0否 1是",
+    `first_visit_flag`         varchar(65533) NULL COMMENT "1：首次访问",
+    `created_date`             date NULL COMMENT "创建时间"
+) ENGINE=OLAP
+DUPLICATE KEY(`member_id`) COMMENT "每月行情上报数据" DISTRIBUTED BY HASH(`member_id`) BUCKETS 8  PROPERTIES ( "replication_num" = "3", "in_memory" = "false", "storage_format" = "DEFAULT", "enable_persistent_index" = "false", "compression" = "LZ4" );
+

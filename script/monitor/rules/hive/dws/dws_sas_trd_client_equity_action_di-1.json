@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_trd_client_equity_action_di",
+  "priority": "中",
+  "alarm_sql": "select if(t.s_cnt==t.t_cnt,0,1) as alarm_flag1, \n       t.s_cnt-t.t_cnt as alarm_data1\n from \n(select t1.cnt as s_cnt,\n       t2.cnt as t_cnt\n  from \n(select count(1) as cnt\nfrom sahm_dws.dws_sas_trd_client_equity_action_di\nwhere ds =  '${ds}')t1 \njoin \n(select count(1) as cnt\nfrom sahm_dwd.dwd_sas_ast_customer_equity_di\nwhere ds =  '${ds}'  and status <> -99\n)t2 on 1=1\n)t;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨层级数据比对",
+      "alarm_rule_description": "将dws的与dwd的表的数据量进行对比"
+    }
+  ],
+  "alarm_recipients": "jacci",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

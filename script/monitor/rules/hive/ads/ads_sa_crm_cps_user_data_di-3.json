@@ -1,0 +1,33 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_crm_cps_user_data_di",
+  "priority": "中",
+  "alarm_sql": "select if(nvl(t1.reg_cnt,0)==nvl(t2.reg_cnt,0),0,1) as alarm_flag1, \n       concat(\"dws表注册用户数:\",nvl(t1.reg_cnt,0),\",ads表注册用户数:\",nvl(t2.reg_cnt,0),\",注册用户数量差:\",nvl(t1.reg_cnt,0)-nvl(t2.reg_cnt,0)) as alarm_data1,\nif(nvl(t1.open_cnt,0)==nvl(t2.open_cnt,0),0,1) as alarm_flag2, \n       concat(\"ads表开户用户数:\",nvl(t1.open_cnt,0),\",ads表开户用户数:\",nvl(t2.open_cnt,0),\"开户用户数量差:\",nvl(t1.open_cnt,0)-nvl(t2.open_cnt,0)) as alarm_data2,\nif(nvl(t1.deposit_cnt,0)==nvl(t2.deposit_cnt,0),0,1) as alarm_flag3, \n       concat(\"dws表入资用户数:\",nvl(t1.deposit_cnt,0),\",ads表入资用户数:\",nvl(t2.deposit_cnt,0),\"入资用户数量差:\",nvl(t1.deposit_cnt,0)-nvl(t2.deposit_cnt,0)) as alarm_data3\nfrom \n (\n select count(case when reg_date<='${ds}' then member_id end) as reg_cnt\n,count(case when open_date<='${ds}' then member_id end) as open_cnt\n,count(case when assets_in_date<='${ds}' then member_id end) as deposit_cnt\n from sahm_dws.dws_sas_pub_user_first_data_df\n )t1 \n join \n (\n select count(1) as reg_cnt\n,count(case when open_status=1 then member_id end) as open_cnt\n,count(case when deposit_status=1 then member_id end) as deposit_cnt\n from sahm_ads.ads_sa_crm_cps_user_data_di\n where ds ='${ds}'\n )t2  on 1=1",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对注册节点人数是否一致",
+      "alarm_rule_description": "ads较dws表注册节点缺失人数"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对开户人数是否一致",
+      "alarm_rule_description": "ads较dws表开户归因节点缺失人数"
+    },
+    {
+      "alarm_flag_col": "alarm_flag3",
+      "alarm_data_col": "alarm_data3",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对入资人数是否一致",
+      "alarm_rule_description": "ads较dws表入金归因节点缺失人数"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_trd_member_login_log_di",
+  "priority": "高",
+  "alarm_sql": "select if(nvl(t1.s_cnt,0)<=2,0,1) as alarm_flag1, \n       nvl(t1.s_cnt,0) as alarm_data1\n  from \n(select member_id,oper_type,count(1) as s_cnt\nfrom sahm_dws.dws_sas_trd_member_login_log_di\nwhere ds =  '${ds}' group by member_id,oper_type\n)t1 \n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据校验",
+      "monitor_name": "校验用户相同操作类型数量",
+      "alarm_rule_description": "数据中同一用户同一个oper_type数量大于2时即会异常告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

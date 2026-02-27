@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-CRM",
+  "level": "ads",
+  "table_name": "ads_sa_crm_cps_user_data_di",
+  "priority": "高",
+  "alarm_sql": "select if(t.cnt>0,1,0) as alarm_flag1,\n        concat(\"ads较dws净入资产(USD)有差异的用户数:\",nvl(t.cnt,0)) as alarm_data1\nfrom\n  (select sum(if(round(t1.net_balance_total_usd,2)==coalesce(round(t2.net_balance_total_usd,2),0),0,1)) as cnt\n   from \n    (select member_id,nvl(sum(net_balance_total_usd),0) as net_balance_total_usd\n    from sahm_ads.ads_sa_crm_cps_user_data_di \n    where ds =  '${ds}'\n    and owner_status=1\n    group by member_id\n    )t1 \n    left join \n    (\n    select member_id\n           ,SUM(CASE\n                   WHEN t.business_type in (1,3) THEN nvl(t.actual_balance,0)*if(t.money_type='USD',1,tt.rate)\n                   WHEN t.business_type in (2,4) THEN nvl(-1*t.actual_balance,0)*if(t.money_type='USD',1,tt.rate) END\n               ) AS  net_balance_total_usd\n     from sahm_dws.dws_sas_trd_client_asset_jour_inf_di t \n     left join (\n     SELECT  balance_log_date\n            ,origin_currency\n            ,min(rate) as rate\n    from  sahm_dim.dim_sa_pub_settle_exchange_rate_df\n    WHERE dest_money_type = 4\n    AND exchange_rate_type = 2  -- 使用账面汇率,2-账面汇率,4-结算汇率\n    AND calculate_method = 0\n    group by balance_log_date,origin_currency\n     ) tt on t.money_type=tt.origin_currency and t.trade_date=tt.balance_log_date\n    where ds = '${ds}'\n    group by member_id\n    )t2 on t1.member_id=t2.member_id\n ) t",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验净入资产金额USD似乎否一致",
+      "alarm_rule_description": "将ads的与dws的表的净入资产金额换汇USD进行对比，alarm_data1为资产金额\n参在差异的用户数"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

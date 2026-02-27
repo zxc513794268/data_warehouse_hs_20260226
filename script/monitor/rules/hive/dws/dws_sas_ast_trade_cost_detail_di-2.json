@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_ast_trade_cost_detail_di",
+  "priority": "高",
+  "alarm_sql": "select if(t1.cnt=0,0,1) as alarm_flag1, \n       concat(\"监控盈亏指标字段为null数据:\",nvl(t1.cnt,0)) as alarm_data1\n  from \n(select count(case when coalesce(proceeds,cost_change,current_cost,realized_pnl) is null then 1 end) as cnt\nfrom sahm_dws.dws_sas_ast_trade_cost_detail_di\nwhere ds =  '${ds}' \n)t1 ;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据准确性校验",
+      "monitor_name": "数据不为空校验",
+      "alarm_rule_description": "盈亏指标字段为null数据校验告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

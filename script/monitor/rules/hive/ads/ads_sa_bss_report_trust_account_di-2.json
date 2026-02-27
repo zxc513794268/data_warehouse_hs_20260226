@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_trust_account_di",
+  "priority": "高",
+  "alarm_sql": "select if(t1.s_cnt>t_cnt,1,0) as alarm_flag3, \n       concat(\"ads表账户数应小于dwd数量,ads数量为\",nvl(t1.s_cnt,0),\",dwd表美股市场账户数:\",nvl(t2.t_cnt,0),\",ads比dwd账户数差:\",nvl(t1.s_cnt,0)-nvl(t2.t_cnt,0)) as alarm_data3\n  from \n(select count(1)  as s_cnt\nfrom sahm_ads.ads_sa_bss_report_trust_account_di\nwhere ds =  '${ds}' \n)t1 \njoin \n(\n    select count(1)  as t_cnt\n    from sahm_dwd.dwd_sas_ast_asset_money_balance_pat_di \n    where ds='${ds}' and currency='USD'\n)t2 on 1=1\n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag3",
+      "alarm_data_col": "alarm_data3",
+      "monitor_type": "一致性校验",
+      "monitor_name": "数据量一致性校验",
+      "alarm_rule_description": "ads表数据量与dwd表数据量一致性校验"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "style_confs": "[{ \"group\": \"group_tar\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"]}]",
+  "timely": "batch"
+}

@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DIM-DATA",
+  "level": "dim",
+  "table_name": "dim_sa_trade_date_df",
+  "priority": "高",
+  "alarm_sql": "SELECT IF(cnt != 1, 1, 0)   AS alarm_flag1\n     , concat('${ds}数据量为:',cnt) AS alarm_data1\nFROM (SELECT COUNT(*) AS cnt\n      FROM sahm_dim.dim_sa_trade_date_df\n      WHERE trade_date = '${ds}') t1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据量",
+      "monitor_name": "日历表（主站同步）数据量监控",
+      "alarm_rule_description": "通过btrade_date字段统计当天数据量，如果数据量不等于1则告警"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

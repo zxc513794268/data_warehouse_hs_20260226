@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-CRM",
+  "level": "ads",
+  "table_name": "ads_sa_app_trade_order_merge_df",
+  "priority": "高",
+  "alarm_sql": "SELECT IF(total_cnt = 0\n              OR init_date_cnt > 0\n              OR account_owner_id_cnt > 0\n              OR fund_account_cnt > 0\n              OR market_cnt > 0\n              OR stock_code_cnt > 0\n              OR app_status_cnt > 0\n              OR last_updated_cnt > 0\n              OR unique_idx_cnt > 0\n    , 1, 0)                                                 AS alarm_flag\n     , CONCAT('total_cnt数据量:', total_cnt, ',init_date_cnt数据量:', init_date_cnt, ',account_owner_id_cnt数据量:',\n              account_owner_id_cnt, ',fund_account_cnt数据量:', fund_account_cnt, ',market_cnt数据量:', market_cnt,\n              ',stock_code_cnt数据量:', stock_code_cnt, ',app_status_cnt数据量:', app_status_cnt,\n              ',last_updated_cnt数据量:', last_updated_cnt) AS alarm_msg\nFROM (\n         SELECT COUNT(1)                                AS total_cnt\n              , SUM(IF(init_date IS NULL, 1, 0))        AS init_date_cnt\n              , SUM(IF(account_owner_id IS NULL, 1, 0)) AS account_owner_id_cnt\n              , SUM(IF(fund_account IS NULL, 1, 0))     AS fund_account_cnt\n              , SUM(IF(market IS NULL, 1, 0))           AS market_cnt\n              , SUM(IF(stock_code IS NULL, 1, 0))       AS stock_code_cnt\n              , SUM(IF(app_status IS NULL, 1, 0))       AS app_status_cnt\n              , SUM(IF(last_updated IS NULL, 1, 0))     AS last_updated_cnt\n              , SUM(IF(unique_idx IS NULL, 1, 0))       AS unique_idx_cnt\n         FROM sahm_ads.ads_sa_app_trade_order_merge_df\n     );",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_msg",
+      "monitor_type": "字段非空非null校验",
+      "monitor_name": "字段非空非null校验",
+      "alarm_rule_description": "字段非空非null校验失败，请注意!"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch"
+}

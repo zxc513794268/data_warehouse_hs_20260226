@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-USER-PROFILE",
+  "level": "ads",
+  "table_name": "ads_sa_user_profile_marketing_attribute_di",
+  "priority": "中",
+  "alarm_sql": "select if(count(*) > 0, 1, 0)                  as alarm_flag1\n     , concat('行情权限是否字段值不在0/1，count：', count(*)) as alarm_data1\nfrom sahm_ads.ads_sa_user_profile_marketing_attribute_di where ds='${ds}'\n and (is_having_us_nasdapbasic not in (0, 1)\n        or is_having_us_nationalbbo not in (0, 1)\n        or is_having_us_nyse_arcabook not in (0, 1)\n        or is_having_us_nasdaq_totalview not in (0, 1)\n        or is_having_sa_bestprice not in (0, 1)\n        or is_having_sa_marketdepth not in (0, 1)\n        or is_having_sa_premium not in (0, 1)\n        or is_having_us_option not in (0, 1)\n        or is_buy_us_nasdapbasic not in (0, 1)\n        or is_buy_us_nationalbbo not in (0, 1)\n        or is_buy_us_nyse_arcabook not in (0, 1)\n        or is_buy_us_nasdaq_totalview not in (0, 1)\n        or is_buy_sa_bestprice not in (0, 1)\n        or is_buy_sa_marketdepth not in (0, 1)\n        or is_buy_sa_premium not in (0, 1)\n        or is_buy_us_option not in (0, 1)\n        );",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "准确性",
+      "monitor_name": "行情权限是否字段值不在0/1校验",
+      "alarm_rule_description": "行情权限是否字段值不在0/1校验"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "data_type": "用户画像",
+  "feishu_on_normal": 0,
+  "is_break": 0,
+  "style_confs": "[{ \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] }]"
+}

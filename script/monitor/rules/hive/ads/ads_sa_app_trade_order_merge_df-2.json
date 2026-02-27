@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-CRM",
+  "level": "ads",
+  "table_name": "ads_sa_app_trade_order_merge_df",
+  "priority": "高",
+  "alarm_sql": "SELECT IF(m.order_cnt - uo.order_cnt > 100\n              OR m.cond_order_cnt <> co.cond_order_cnt\n    , 1, 0)                                      AS alarm_flag\n     , CONCAT('目标表订单数量:', m.order_cnt, ',条件单数量:', m.cond_order_cnt, ', 源表订单数量:', uo.order_cnt,\n              ',条件单数量:', co.cond_order_cnt) AS alarm_msg\nFROM (\n         SELECT SUM(IF(order_id IS NOT NULL, 1, 0)) AS order_cnt\n              , COUNT(DISTINCT cond_order_id)       AS cond_order_cnt\n         FROM sahm_ads.ads_sa_app_trade_order_merge_df\n     ) m\nLEFT JOIN (\n              SELECT SUM(cnt) AS order_cnt\n              FROM (\n                       SELECT COUNT(1) AS cnt\n                       FROM sahm_dwd.dwd_sas_trd_us_trade_order_df\n                       UNION ALL\n                       SELECT COUNT(1) AS cnt\n                       FROM sahm_dwd.dwd_sas_trd_stock_trade_order_df\n                       WHERE (sys_process_status IN (52, 56)\n                           OR expire_day <= 0)\n                   )\n          ) uo\nON 1 = 1\nLEFT JOIN (\n              SELECT COUNT(1) AS cond_order_cnt\n              FROM sahm_dwd.dwd_sas_trd_cond_order_df\n          ) co\nON 1 = 1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_msg",
+      "monitor_type": "数据量校验",
+      "monitor_name": "ads&dwd数据量校验",
+      "alarm_rule_description": "unique_idx应具有唯一性，请注意!"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch"
+}

@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_account_property_finance_qi",
+  "priority": "中",
+  "alarm_sql": "select if(a.cnt>1,1,0) as alarm_flag2,\n       a.cnt as alarm_data2\n  from \n(\nselect count(1) as cnt\nfrom(\nselect count(1) as cnt\n  from sahm_ads.ads_sa_settlement_account_property_finance_qi  \n where ds = '${ds}'\n group by client_id,capital_account\n having count(1) >1\n )t\n)a\n;",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据唯一性",
+      "monitor_name": "财务概览:数据唯一性校验",
+      "alarm_rule_description": "资金号不唯一告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

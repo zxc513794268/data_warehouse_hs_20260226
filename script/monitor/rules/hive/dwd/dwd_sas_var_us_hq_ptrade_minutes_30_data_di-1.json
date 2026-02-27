@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-ODS-DWD-HQ-US-30-120-MINUTES-DATA",
+  "level": "ads",
+  "table_name": "dwd_sas_var_us_hq_ptrade_minutes_30_data_di",
+  "priority": "中",
+  "alarm_sql": "select if(dwd.cnt!=ods.cnt or (ods.cnt=0 and trd.trade_status=1),1,0) as alarm_flag1\n      ,concat('dwd cnt:',dwd.cnt,',ods cnt:',ods.cnt,',diff:',dwd.cnt-ods.cnt,',trade_status:',trd.trade_status) as alarm_data1\nfrom\n(select count(*) cnt from sahm_dwd.dwd_sas_var_us_hq_ptrade_minutes_30_data_di where ds='${ds}')dwd cross join\n(select sum(cnt) cnt from (select count(*) cnt from sahm_ods.ods_ksa_hq_history_us_hq_ptrade_minutes_30_data_0_di where ds='${ds}' union all\nselect count(*) cnt from sahm_ods.ods_ksa_hq_history_us_hq_ptrade_minutes_30_data_1_di where ds='${ds}' union all\nselect count(*) cnt from sahm_ods.ods_ksa_hq_history_us_hq_ptrade_minutes_30_data_2_di where ds='${ds}' union all\nselect count(*) cnt from sahm_ods.ods_ksa_hq_history_us_hq_ptrade_minutes_30_data_3_di where ds='${ds}' union all\nselect count(*) cnt from sahm_ods.ods_ksa_hq_history_us_hq_ptrade_minutes_30_data_4_di where ds='${ds}' union all\nselect count(*) cnt from sahm_ods.ods_ksa_hq_history_us_hq_ptrade_minutes_30_data_5_di where ds='${ds}' union all\nselect count(*) cnt from sahm_ods.ods_ksa_hq_history_us_hq_ptrade_minutes_30_data_6_di where ds='${ds}' union all\nselect count(*) cnt from sahm_ods.ods_ksa_hq_history_us_hq_ptrade_minutes_30_data_7_di where ds='${ds}' ) t)ods  cross join (select us_trade_status as trade_status from sahm_dim.dim_sa_pub_trade_date_df where trade_date='${ds}') trd;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据量",
+      "monitor_name": "美股盘前盘后行情30分钟ods、dwd表数据量是否一致及是否为0校验",
+      "alarm_rule_description": "美股行情30分钟ods、dwd表数据量是否一致及是否为0校验"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "行情成交量",
+  "feishu_on_normal": 0,
+  "is_break": 0,
+  "style_confs": "[{ \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] }]"
+}

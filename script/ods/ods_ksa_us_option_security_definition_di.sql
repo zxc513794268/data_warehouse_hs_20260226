@@ -1,0 +1,30 @@
+SELECT 
+ id,
+    security_code,
+    data_type,
+    security_name,
+    option_type,
+    expire_date,
+    strike_price,
+    market_type,
+    parent_code,
+    status,
+    lot_size,
+    created_time,
+    updated_time,
+    underlying_ticker,
+    bloomberg_global_id,
+    multiplier,
+    option_expiry_type,
+    option_security_type,
+    settlement_type,
+    expiration_type,
+    tick_size,
+    exchange,
+    settlement_date_type,
+    settlement_type2,
+    last_trade_date,
+    real_expiration_date 
+ FROM  hs_us_option_hq.security_definition
+ WHERE  (updated_time >= '{{ ds }}')
+  AND  \$CONDITIONS 

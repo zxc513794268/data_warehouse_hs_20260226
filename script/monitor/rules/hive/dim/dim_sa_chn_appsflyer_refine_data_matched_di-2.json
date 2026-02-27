@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DIM-DATA",
+  "level": "dim",
+  "table_name": "dim_sa_chn_appsflyer_refine_data_matched_di",
+  "priority": "高",
+  "alarm_sql": "SELECT IF((case when t1.cnt = 0 then 0 else t1.error_cnt / t1.cnt end)>0.05, 1, 0)   AS alarm_flag1\n     , concat('${ds}数据量为:',t1.cnt,',匹配后channel_id=1110616数据量为:',t1.error_cnt,',占比:',(case when t1.cnt = 0 then 0 else t1.error_cnt / t1.cnt end)) AS alarm_data1\nFROM (SELECT COUNT(*) AS cnt,sum(case when channel_id='1110616' then 1 else 0 end) as error_cnt FROM sahm_dim.dim_sa_chn_appsflyer_refine_data_matched_di WHERE ds = '${ds}') t1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据量",
+      "monitor_name": "四要素匹配后数据量监控",
+      "alarm_rule_description": "四要素匹配后数据量监控，如果channel_id=1110616占比超过0.05告警"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

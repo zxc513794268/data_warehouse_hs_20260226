@@ -1,0 +1,21 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-DATA",
+  "level": "ads",
+  "table_name": "ads_sa_data_client_huoke_loss_di",
+  "priority": "中",
+  "alarm_sql": "select if(cnt != 1, 1, 0)                                                                                        as alarm_flag1\n     , concat('数据量错误，应该为1，实际值：', cnt) as alarm_data1\nfrom (select count(*) cnt\n      from sahm_ads.ads_sa_data_client_huoke_loss_di\n\t  where ds = '${ds}'\n     ) t1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "唯一性",
+      "monitor_name": "流失数据唯一性校验",
+      "alarm_rule_description": "流失数据唯一"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "feishu_on_normal": 0,
+  "is_break": 0,
+  "style_confs": "[{ \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] }]"
+}

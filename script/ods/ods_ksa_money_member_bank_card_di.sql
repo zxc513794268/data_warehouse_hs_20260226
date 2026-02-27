@@ -1,0 +1,31 @@
+SELECT 
+ id,
+    bank_name,
+    bank_name_en,
+    branch_bank_name,
+    bank_type,
+    region_code,
+    bank_info_id,
+    member_id,
+    card_no,
+    account_name,
+    bank_bic,
+    swift_code,
+    currency_bit,
+    status,
+    flag_bit,
+    flag_version,
+    features,
+    features_version,
+    payee_address,
+    bank_address,
+    created_date,
+    created_by,
+    updated_date,
+    updated_by,
+    cert_images,
+    iban,
+    bank_acc_no
+ FROM  hs_crm_money.member_bank_card
+ WHERE (updated_date >= '{{ ds }}') 
+ AND  \$CONDITIONS 

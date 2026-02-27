@@ -1,0 +1,27 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_pty_account_apply_info_df",
+  "priority": "高",
+  "alarm_sql": "SELECT `if`(SUM(cnt) = 0, 1, 0)                     AS volume_flag\n     , CONCAT('数据量为0！')                         AS volume_data\n     , `if`(COUNT(1) <> SUM(cnt), 1, 0)             AS unique_flag\n     , CONCAT('不唯一数据量:', SUM(cnt) - COUNT(1)) AS unique_data\nFROM (\n         SELECT member_id\n              , COUNT(1) AS cnt\n         FROM sahm_dws.dws_sas_pty_account_apply_info_df\n         GROUP BY 1\n     );",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "volume_flag",
+      "alarm_data_col": "volume_data",
+      "monitor_type": "数据量校验",
+      "monitor_name": "数据量不为0校验",
+      "alarm_rule_description": "当前数据量为0，请注意!"
+    },
+    {
+      "alarm_flag_col": "unique_flag",
+      "alarm_data_col": "unique_data",
+      "monitor_type": "唯一性校验",
+      "monitor_name": "数据唯一性校验",
+      "alarm_rule_description": "当前数据不唯一，请注意!"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

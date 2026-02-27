@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_account_property_finance_qi",
+  "priority": "中",
+  "alarm_sql": "select if(t1.s_cnt==t2.t_cnt,0,1) as alarm_flag4, \n       coalesce(t1.s_cnt,0)-coalesce(t2.t_cnt,0) as alarm_data4\n  from \n(select round(sum(local_investment),4)  as s_cnt\nfrom sahm_ads.ads_sa_settlement_account_property_finance_qi\nwhere ds =  '${ds}' \n)t1 \njoin \n(\nselect round(sum(if(exchange_type = 'SA' and item_type=1,market_value,0)),4) as t_cnt\n from sahm_ads.ads_sa_settlement_stock_holding_qi\nwhere  ds = '${ds}'\nAND statement_type = 3\n)t2 on 1=1\n;",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag4",
+      "alarm_data_col": "alarm_data4",
+      "monitor_type": "数据比对",
+      "monitor_name": "财务概览:跨表比对沙特持仓总和校验",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

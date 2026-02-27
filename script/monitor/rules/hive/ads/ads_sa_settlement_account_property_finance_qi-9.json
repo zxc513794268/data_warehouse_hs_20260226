@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_account_property_finance_qi",
+  "priority": "中",
+  "alarm_sql": "SELECT  if(a.cnt > 0,1,0)                      AS alarm_flag\n       ,concat(\"财务概览&资产概览用户账户结余不一致的数量:\",a.cnt) AS alarm_data\nFROM\n(\n    SELECT  COUNT(case WHEN t.settled_balance_person <> coalesce(t1.total_dest_equivalent,0) THEN 1 end) cnt\n    FROM\n    (\n        SELECT  client_id\n               ,round(MAX(settled_balance_person),2) AS settled_balance_person\n        FROM sahm_ads.ads_sa_settlement_account_property_finance_qi\n        WHERE ds = '${ds}'\n        GROUP BY  client_id\n    ) t\n    LEFT JOIN\n    (\n        SELECT  account_owner_id\n               ,total_dest_equivalent\n        FROM sahm_ads.ads_sa_settlement_portfolio_overview_qi\n        WHERE ds = '${ds}'\n        AND script_no = 2001 \n    ) t1\n    ON t.client_id = t1.account_owner_id\n) a\n;",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "数据比对",
+      "monitor_name": "财务概览:资金流水转后结余汇总监控",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

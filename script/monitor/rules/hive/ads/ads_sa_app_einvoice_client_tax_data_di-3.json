@@ -1,0 +1,30 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_app_einvoice_client_tax_data_di",
+  "priority": "中",
+  "alarm_sql": "SELECT if(count(*) != 1, 1, 0)                                          as alarm_flag1\n     , concat('发票USD换SAR汇率数据量不为1，count：', count(*))           as alarm_data1\n     , if(sum(markup + rate) > 3.9 or sum(markup + rate) < 3.5, 1, 0)       as alarm_flag2\n     , concat('发票USD换SAR汇率不在3.5-3.9之间，count：', sum(markup + rate)) as alarm_data2\nFROM sahm_dwd.dwd_sas_pub_money_exchange_rate_df\nWHERE target_currency = 'SAR'\n  and currency = 'USD'\n  AND calculate_method = 0\n  AND type = 4\n  and SUBSTR(begin_time, 1, 10) <= '${ds}'\n  and DATE_SUB(end_time, 1) > '${ds}';",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据量",
+      "monitor_name": "发票汇率数据量不为1校验",
+      "alarm_rule_description": "发票汇率数据量不为1校验"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据范围",
+      "monitor_name": "发票汇率数据不在3.5-3.9之间校验",
+      "alarm_rule_description": "发票汇率数据不在3.5-3.9之间校验"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "发票",
+  "feishu_on_normal": 1,
+  "is_break": 1,
+  "style_confs": "[ { \"group\": \"group_invoice_settlement\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] },  { \"group\": \"group_invoice\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_invoice\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-USER-PROFILE",
+  "level": "ads",
+  "table_name": "ads_sa_user_profile_marketing_attribute_di",
+  "priority": "高",
+  "alarm_sql": "SELECT `if`(a.sa_net_balance <> b.sa_net_balance\n                OR a.us_net_balance <> b.us_net_balance\n    , 1, 0) AS alarm_flag\n     , CONCAT_WS(';\\n',\n                 CONCAT('dws沙股总资产为:', FORMAT_NUMBER(a.sa_net_balance, 2), ',ads沙股总资产为:',\n                        FORMAT_NUMBER(b.sa_net_balance, 2)),\n                 CONCAT(' dws美股总资产为:', FORMAT_NUMBER(a.us_net_balance, 2), ',ads美股总资产为:',\n                        FORMAT_NUMBER(b.us_net_balance, 2))\n       )    AS alarm_data\nFROM (\n         SELECT SUM(`if`(money_type = 'SAR', current_net_balance, 0)) AS sa_net_balance\n              , SUM(`if`(money_type = 'USD', current_net_balance, 0)) AS us_net_balance\n         FROM sahm_dws.dws_sas_ast_client_asset_inf_di\n         WHERE ds = '${ds}'\n     ) a\nLEFT JOIN (\n              SELECT SUM(sa_net_balance) AS sa_net_balance\n                   , SUM(us_net_balance) AS us_net_balance\n              FROM sahm_ads.ads_sa_user_profile_asset_attribute_di\n              WHERE ds = '${ds}'\n          ) b\nON 1 = 1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "数据一致性",
+      "monitor_name": "数据一致性校验",
+      "alarm_rule_description": "港美股总资产数据一致性校验"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch"
+}

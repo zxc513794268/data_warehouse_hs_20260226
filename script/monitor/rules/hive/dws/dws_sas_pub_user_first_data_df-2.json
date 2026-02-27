@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_pub_user_first_data_df",
+  "priority": "高",
+  "alarm_sql": "select if(count(1)>1,1,0) as alarm_flag2,\n       count(1) as alarm_data2\n  from\n(select member_id,count(1) as cnt\n  from sahm_dws.dws_sas_pub_user_first_data_df  \n group by member_id\n having cnt >1\n ) a ;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据唯一性",
+      "monitor_name": "数据唯一性校验",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

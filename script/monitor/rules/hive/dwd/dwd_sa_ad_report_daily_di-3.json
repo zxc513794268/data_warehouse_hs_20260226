@@ -1,0 +1,29 @@
+{
+  "monitor_dag": "DWH-KSA-ODS-DWD-AD",
+  "level": "dwd",
+  "table_name": "dwd_sa_ad_report_daily_di",
+  "priority": "中",
+  "alarm_sql": "select if(cnt != ad_cnt, 1, 0)                                                                                        as alarm_flag1\n     , concat('report_date,media_platform,campaign_id,ad_group_id,ad_id不唯一，总数据量：', cnt, '，去重后数据量：', ad_cnt) as alarm_data1\n     , if(cnt = 0, 1, 0)                                                                                              as alarm_flag2\n     , concat('数据量为0异常，cnt：', cnt)                                                                              as alarm_data2\nfrom (select count(*)                   cnt\n           , count(distinct report_date,media_platform,campaign_id,ad_group_id,ad_id,report_type,country) ad_cnt\n      from sahm_dwd.dwd_sa_ad_report_daily_di\n      where ds='${ds}'\n     and media_platform = 'Apple Search Ads') t1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "唯一性",
+      "monitor_name": "APPLE广告数据唯一性校验",
+      "alarm_rule_description": "广告数据唯一"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据量",
+      "monitor_name": "APPLE广告数据量不为0校验",
+      "alarm_rule_description": "dwd表数据量不为0"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "广告",
+  "feishu_on_normal": 0,
+  "is_break": 0,
+  "style_confs": "[{ \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] }]"
+}

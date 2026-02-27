@@ -1,0 +1,44 @@
+-- 发票数据-写入正式表
+INSERT OVERWRITE TABLE sahm_ads.ads_sa_app_einvoice_client_tax_data_di PARTITION (ds)
+SELECT invoice_id
+     , correct_flag
+     , product_type
+     , product_type_cn
+     , fund_account
+     , asset_account_code
+     , client_id
+     , account_owner_id
+     , invoice_date
+     , stock_code
+     , stock_name
+     , product_name
+     , stock_id
+     , money_type
+     , exchange_type
+     , trade_platform
+     , invoice_type
+     , invoice_serial_number
+     , wechat_code
+     , seller_info
+     , vcfc_name
+     , vcfc_address
+     , seller_vat_number
+     , seller_vat_cr
+     , buyer_info
+     , buyer_name
+     , buyer_address_encrypt
+     , buyer_address
+     , buyer_vat_cr
+     , buyer_vat_number
+     , saudi_unit_price_sum
+     , record_count
+     , saudi_unit_price_sum_total
+     , vat_rate
+     , saudi_unit_price_sum_total_vat
+     , saudi_unit_sum_total_and_sum_total_vat
+     , all_saudi_unit_price_sum_total
+     , all_saudi_unit_price_sum_total_vat
+     , all_sum_total_and_all_sum_total_vat
+     , load_data_time
+     , ds
+FROM tmp_sahm_ads.ads_sa_app_einvoice_client_tax_data_di_prj_tmp002;

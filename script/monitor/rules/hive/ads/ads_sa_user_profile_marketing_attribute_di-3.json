@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-USER-PROFILE",
+  "level": "ads",
+  "table_name": "ads_sa_user_profile_marketing_attribute_di",
+  "priority": "高",
+  "alarm_sql": "SELECT `if`(hasnt_redeemed_coupon_list_cnt > 0\n                OR is_redeeming_coupon_list_cnt > 0\n                OR has_redeemed_coupon_list_cnt > 0\n                OR has_expired_coupon_list_cnt > 0\n    , 1, 0) AS alarm_flag\n     , CONCAT_WS(';\\n',\n                 CONCAT('hasnt_redeemed_coupon_list不一致数据量:', hasnt_redeemed_coupon_list_cnt),\n                 CONCAT('is_redeeming_coupon_list不一致数据量:', is_redeeming_coupon_list_cnt),\n                 CONCAT('has_redeemed_coupon_list不一致数据量:', has_redeemed_coupon_list_cnt),\n                 CONCAT('has_expired_coupon_list不一致数据量:', has_expired_coupon_list_cnt)\n       )    AS alarm_data\nFROM (\n         SELECT COUNT_IF(a.hasnt_redeemed_coupon_list <> b.hasnt_redeemed_coupon_list) AS hasnt_redeemed_coupon_list_cnt\n              , COUNT_IF(a.is_redeeming_coupon_list <> b.is_redeeming_coupon_list)     AS is_redeeming_coupon_list_cnt\n              , COUNT_IF(a.has_redeemed_coupon_list <> b.has_redeemed_coupon_list)     AS has_redeemed_coupon_list_cnt\n              , COUNT_IF(a.has_expired_coupon_list <> b.has_expired_coupon_list)       AS has_expired_coupon_list_cnt\n         FROM (\n                  SELECT member_id\n                       , CONCAT_WS(',', TRANSFORM(ARRAY_SORT(COLLECT_SET(`if`(status = 1, coupon_template_id, NULL))),\n                                                  x -> CONCAT('(', x, ')'))) AS hasnt_redeemed_coupon_list\n                       , CONCAT_WS(',', TRANSFORM(ARRAY_SORT(COLLECT_SET(`if`(status = 2, coupon_template_id, NULL))),\n                                                  x -> CONCAT('(', x, ')'))) AS is_redeeming_coupon_list\n                       , CONCAT_WS(',', TRANSFORM(ARRAY_SORT(COLLECT_SET(`if`(status = 3, coupon_template_id, NULL))),\n                                                  x -> CONCAT('(', x, ')'))) AS has_redeemed_coupon_list\n\n                       , CONCAT_WS(',', TRANSFORM(ARRAY_SORT(COLLECT_SET(`if`(status = 4, coupon_template_id, NULL))),\n                                                  x -> CONCAT('(', x, ')'))) AS has_expired_coupon_list\n                  FROM sahm_dwd.dwd_mkt_member_coupon_df\n                  WHERE DATE_FORMAT(created_time, 'yyyy-MM-dd') <= '${ds}'\n                    AND status <> 0\n                  GROUP BY member_id\n              ) a\n         LEFT JOIN (\n                       SELECT member_id\n                            , hasnt_redeemed_coupon_list\n                            , is_redeeming_coupon_list\n                            , has_redeemed_coupon_list\n                            , has_expired_coupon_list\n                       FROM sahm_ads.ads_sa_user_profile_marketing_attribute_di\n                       WHERE ds = '${ds}'\n                   ) b\n         ON a.member_id = b.member_id\n     );",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "数据一致性",
+      "monitor_name": "数据一致性校验",
+      "alarm_rule_description": "卡卷数据一致性校验"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch"
+}

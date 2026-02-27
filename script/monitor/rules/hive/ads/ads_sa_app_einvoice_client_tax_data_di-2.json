@@ -1,0 +1,23 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_app_einvoice_client_tax_data_di",
+  "priority": "中",
+  "alarm_sql": "\nselect if(count(*) > 0, 1, 0)                  as alarm_flag1\n     , concat('基础信息为空，count：', count(*)) as alarm_data1\nfrom (select product_type\n           , account_owner_id\n           , invoice_id\n           , fund_account\n           , client_id\n           , stock_code\n           , stock_name\n           , product_name\n           , product_name_sa\n           , money_type\n           , exchange_type\n           , invoice_type\n           , vcfc_name\n           , vcfc_address\n           , seller_vat_number\n           , seller_vat_cr\n           , seller_mobile\n           , seller_email\n           , buyer_name\n           , buyer_name_en\n           , buyer_address\n           , buyer_hs_no\n           , buyer_mobile\n           , buyer_id_no\n           , buyer_email\n      from sahm_ads.ads_sa_app_einvoice_client_tax_data_di\n      where ds = '${ds}'\n        and (coalesce(product_type, '') = ''\n          or coalesce(account_owner_id, '') = ''\n          or coalesce(invoice_id, '') = ''\n          or coalesce(fund_account, '') = ''\n          or coalesce(client_id, '') = ''\n          or coalesce(if(product_type = 1, stock_code, 1), '') = ''\n          or coalesce(if(product_type = 1, stock_name, 1), '') = ''\n          or coalesce(product_name, '') = ''\n          or coalesce(product_name_sa, '') = ''\n          or coalesce(money_type, '') = ''\n          or coalesce(exchange_type, '') = ''\n          or coalesce(invoice_type, '') = ''\n          or coalesce(vcfc_name, '') = ''\n          or coalesce(vcfc_address, '') = ''\n          or coalesce(seller_vat_number, '') = ''\n          or coalesce(seller_vat_cr, '') = ''\n          or coalesce(seller_mobile, '') = ''\n          or coalesce(seller_email, '') = ''\n          or coalesce(buyer_name, '') = ''\n          or coalesce(buyer_name_en, '') = ''\n          or coalesce(buyer_address, '') = ''\n          or coalesce(buyer_hs_no, '') = ''\n          or coalesce(buyer_mobile, '') = ''\n          or coalesce(buyer_id_no, '') = ''\n          or coalesce(buyer_email, '') = '')) t1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "空值检查",
+      "monitor_name": "发票基础信息为空检查",
+      "alarm_rule_description": "基础信息字段为空检查"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "发票",
+  "feishu_on_normal": 1,
+  "is_break": 1,
+  "style_confs": "[ { \"group\": \"group_invoice_settlement\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] },  { \"group\": \"group_invoice\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_invoice\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

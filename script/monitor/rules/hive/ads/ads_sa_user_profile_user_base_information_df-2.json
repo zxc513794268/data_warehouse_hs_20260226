@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-USER-PROFILE",
+  "level": "ads",
+  "table_name": "ads_sa_user_profile_user_base_information_df",
+  "priority": "高",
+  "alarm_sql": "SELECT `if`(COUNT_IF(COALESCE(m.signup_country, 'SAU') <> ubi.signup_country) > 0\n                OR COUNT_IF(COALESCE(m.signup_ip_country, '') <> ubi.signup_ip_country) > 0\n    , 1, 0) AS alarm_flag\n     , CONCAT_WS(';\\n',\n                 CONCAT('注册国家不一致数据量为:',\n                        COUNT_IF(COALESCE(m.signup_country, 'SAU') <> ubi.signup_country)),\n                 CONCAT('注册ip所属国家不一致数据量为:',\n                        COUNT_IF(COALESCE(m.signup_ip_country, '') <> ubi.signup_ip_country))\n       )    AS alarm_data\n\nFROM (\n         SELECT member_id\n         FROM sahm_dws.dws_sas_pty_user_info_df\n         WHERE reg_date <= '${ds}'\n     ) u\nINNER JOIN (\n               SELECT member_id\n                    , GET_JSON_OBJECT(ext_features, '$.regCode2') AS signup_country\n                    , GET_JSON_OBJECT(ext_features, '$.regCode')  AS signup_ip_country\n               FROM sahm_dwd.dwd_sas_pty_member_ext_df\n           ) m\nON u.member_id = m.member_id\nLEFT JOIN (\n              SELECT member_id\n                   , signup_country\n                   , signup_ip_country\n              FROM sahm_ads.ads_sa_user_profile_user_base_information_df\n          ) ubi\nON u.member_id = ubi.member_id;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "一致性校验",
+      "monitor_name": "ads&(dws|dwd)跨表数据一致性对比",
+      "alarm_rule_description": "注册国家数据一致性对比"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "用户画像",
+  "feishu_on_normal": 0,
+  "is_break": 0,
+  "style_confs": "[{ \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] }]"
+}

@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_statement_client_cashmovement_qi",
+  "priority": "高",
+  "alarm_sql": "SELECT if(count(1)>0,1,0) as alarm_flag1,\n       concat('季度内期末现金余额-期初余额<>借贷金额的资金号数量:',count(1)) as alarm_data1\nFROM\n(\n    SELECT  ds\n           ,capital_account\n           ,money_type\n           ,SUM(debit_credit_amount) AS c\n    FROM sahm_ads.ads_sa_statement_client_cashmovement_qi\n    WHERE ds = '${ds}'\n    GROUP BY  ds\n             ,capital_account\n             ,money_type\n)w\nLEFT JOIN\n(\n    SELECT  t.*\n    FROM\n    (\n        SELECT  ds\n               ,init_date\n               ,capital_account\n               ,money_type\n               ,begin_cash_balance\n               ,Row_Number() OVER (partition by capital_account,money_type ORDER BY init_date asc) AS rn\n        FROM sahm_ads.ads_sa_statement_client_cashmovement_qi\n        WHERE ds = '${ds}'\n        GROUP BY  ds, init_date, capital_account, money_type, begin_cash_balance, cash_balance\n    )t\n    WHERE t.rn = 1 \n)a\nON w.capital_account = a.capital_account AND w.money_type = a.money_type\nLEFT JOIN\n(\n    SELECT  t.*\n    FROM\n    (\n        SELECT  ds\n               ,init_date\n               ,capital_account\n               ,money_type\n               ,cash_balance\n               ,Row_Number() OVER (partition by capital_account,money_type ORDER BY init_date desc) AS rn\n        FROM sahm_ads.ads_sa_statement_client_cashmovement_qi\n        WHERE ds = '${ds}'\n        GROUP BY  ds, init_date, capital_account, money_type, begin_cash_balance, cash_balance\n    )t\n    WHERE t.rn = 1 \n)b\nON w.capital_account = b.capital_account AND w.money_type = b.money_type\nWHERE b.cash_balance -a.begin_cash_balance - w.c <> 0 ",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "资金变动:业务逻辑校验",
+      "alarm_rule_description": "季度内同一个客户同一资金账号同一币种下，客户的期末余额与客户的起初余额之差会等于客户当天的资金流水变动之和，当存在不等的则告警出来"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

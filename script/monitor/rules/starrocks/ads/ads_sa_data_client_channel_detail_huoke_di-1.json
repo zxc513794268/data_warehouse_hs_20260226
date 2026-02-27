@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-DATA",
+  "level": "ads",
+  "db_type":"starrocks",
+  "table_name": "ads_sa_data_client_channel_detail_huoke_di",
+  "priority": "高",
+  "alarm_sql": "SELECT\n    if(t.cnt=0,0,1) as alarm_flag1,\n    concat(\"${ds}缺少归因渠道用户数量\",t.cnt) as alarm_data1\nfrom(\nSELECT count(DISTINCT case when is_first_assets=1 and deposit_attribution_channel is null then member_id \nwhen is_open=1 and open_attribution_channel is null then member_id\nwhen is_reg and reg_attribution_channel is null then member_id\nend) cnt\nFROM sahm_ads.view_ads_sa_data_client_channel_detail_huoke_di\nwhere init_date='${ds}'\n) t\n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "实时归因渠道监控",
+      "monitor_name": "获客用户缺少实时归因渠道",
+      "alarm_rule_description": "归因表实时同步异常"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

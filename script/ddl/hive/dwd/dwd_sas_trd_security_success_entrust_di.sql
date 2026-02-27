@@ -1,0 +1,67 @@
+create external table  sahm_dwd.dwd_sas_trd_security_success_entrust_di ( 
+`ID` bigint  COMMENT "None" ,
+`CLIENT_ID` string  COMMENT "客户号",
+`FUND_ACCOUNT` string  COMMENT "资金号",
+`CURRENCY` string  COMMENT "币种",
+`FROM_SOURCE_ID` bigint  COMMENT "None" ,
+`FROM_SOURCE_TYPE` int  COMMENT "None" ,
+`ASSET_ACCOUNT_ID` bigint  COMMENT "None" ,
+`ACCOUNT_OWNER_ID` bigint  COMMENT "None" ,
+`EXECUTION_REPORT_ID` bigint  COMMENT "None" ,
+`STOCK_CODE` string  COMMENT "None" ,
+`STOCK_NAME` string  COMMENT "None" ,
+`STOCK_ID` bigint  COMMENT "None" ,
+`PRICE` decimal(32,9)  COMMENT "None" ,
+`QUANTITY` decimal(32,9)  COMMENT "None" ,
+`AMOUNT` decimal(32,9)  COMMENT "None" ,
+`ENTRUST_PRICE` decimal(32,9)  COMMENT "None" ,
+`ENTRUST_QUANTITY` decimal(32,9)  COMMENT "None" ,
+`ORDER_ID_TO_PARTY` string  COMMENT "None" ,
+`ORDER_ID_FROM_PARTY` string  COMMENT "None" ,
+`ENTRUST_SIDE` int  COMMENT "None" ,
+`ORDER_STATUS` int  COMMENT "None" ,
+`CUMULATIVE_QUANTITY` decimal(32,9)  COMMENT "None" ,
+`TRANSACT_TIME` string  COMMENT "None" ,
+`VERIFY_MD5` string  COMMENT "None" ,
+`FLAG_BIT` bigint  COMMENT "None" ,
+`FEATURES` string  COMMENT "None" ,
+`CREATE_TIME` string  COMMENT "None" ,
+`UPDATE_TIME` string  COMMENT "None" ,
+`ORDER_ID` bigint  COMMENT "None" ,
+`ENTRUST_ID` bigint  COMMENT "None" ,
+`ENTRUST_TYPE` int  COMMENT "None" ,
+`MONEY_TYPE` int  COMMENT "None" ,
+`LEAVES_QUANTITY` decimal(32,9)  COMMENT "None" ,
+`CONTRA_BROKER` string  COMMENT "None" ,
+`ACCOUNT_EXECUTIVE` string  COMMENT "None" ,
+`TRADE_DATE` string  COMMENT "None" ,
+`TRADE_MATCH_ID_FROM_PARTY` string  COMMENT "None" ,
+`ENTRUST_WAY` bigint  COMMENT "None" ,
+`TRADE_PLATFORM` int  COMMENT "None" ,
+`EXEC_ID` string  COMMENT "None" ,
+`CLEAR_DATE` string  COMMENT "None" ,
+`MONEY_SETTLE_DATE` int  COMMENT "None" ,
+`HOLDING_SETTLE_DATE` int  COMMENT "None" ,
+`TRADE_VIEW_ID` bigint  COMMENT "None" ,
+`STATUS` int  COMMENT "None" ,
+`FROM_SOURCE_NO` string  COMMENT "None" ,
+`OPERATOR_ID` bigint  COMMENT "None" ,
+`OPERATOR_NAME` string  COMMENT "None" ,
+`LOGIN_ID` string  COMMENT "None" ,
+`BALANCE_LOG_DATE` string  COMMENT "None" ,
+`INTERNAL_CROSS` int  COMMENT "None" ,
+`PARTY_ID` bigint  COMMENT "None" ,
+`COUNTER_PARTY_ID` bigint  COMMENT "None" ,
+`PRICE_ENTRUST_LIMIT` int  COMMENT "None" ,
+`STOCK_TYPE` bigint  COMMENT "None" ,
+`SUCCESS_BATCH_TITLE` string  COMMENT "None" 
+,`load_time` string COMMENT '加载时间'  
+,`source_sys_ident` string COMMENT '源系统简称' 
+ ,`source_inst` string COMMENT '源系统名称' 
+,`source_eng_tab_name` string COMMENT '源系统表名' )
+comment ''
+ partitioned by (ds string) 
+ row format serde 'org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe'
+stored as inputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat'
+outputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat'
+location 'oci://sahm-hs-onedata-prod@ax3kxp5i6fok/batch/sahm_dwd/dwd_sas_trd_security_success_entrust_di' 

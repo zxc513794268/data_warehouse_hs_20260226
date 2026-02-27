@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_account_property_finance_qi",
+  "priority": "中",
+  "alarm_sql": "select \nif(t1.s_cnt==t2.t_cnt,0,1) as alarm_flag5\n,t1.s_cnt-t2.t_cnt as alarm_data5\n  from \n(select round(sum(us_investment),2)  as s_cnt\nfrom sahm_ads.ads_sa_settlement_account_property_finance_qi\nwhere ds =  '${ds}'  \n\n)t1 \njoin \n(\nselect sum(if(exchange_type = 'P' and item_type=1,round(market_value*cr.rate,2),0)) as t_cnt\n from sahm_ads.ads_sa_settlement_stock_holding_qi t \n left join \n (\n     SELECT  origin_currency\n            ,rate\n    from\n    (\n        SELECT  origin_currency\n                ,rate\n                ,row_number() over(partition by origin_currency order by balance_log_date desc) as rn\n        FROM sahm_dim.dim_sa_pub_settle_exchange_rate_df\n        WHERE balance_log_date <= '${ds}'\n        AND exchange_rate_type = 2\n        AND dest_money_type = 32\n        AND calculate_method = 0\n    ) t \n    where  t.rn=1\n ) cr  on t.money_type=cr.origin_currency\nwhere  ds = '${ds}'\n\n)t2 on 1=1\n;",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag5",
+      "alarm_data_col": "alarm_data5",
+      "monitor_type": "数据比对",
+      "monitor_name": "财务概览:跨表比对美股持仓总和校验",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

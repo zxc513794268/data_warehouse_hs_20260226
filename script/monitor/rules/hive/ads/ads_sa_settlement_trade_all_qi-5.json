@@ -1,0 +1,35 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_trade_all_qi",
+  "priority": "高",
+  "alarm_sql": "select if(nvl(t1.trade_cnt,0)==nvl(t2.trade_cnt,0),0,1) as alarm_flag1, \n       concat(\"基金-ads表交易摘要数量:\",nvl(t1.trade_cnt,0),\",dwd表交易摘要数量:\",nvl(t2.trade_cnt,0),\",交易摘要数量差:\",nvl(t1.trade_cnt,0)-nvl(t2.trade_cnt,0)) as alarm_data1,\n       if(nvl(t1.settle_cnt,0)==nvl(t2.settle_cnt,0),0,1) as alarm_flag2, \n       concat(\"基金-ads表结算模块数量:\",nvl(t1.settle_cnt,0),\",dwd表结算模块数量:\",nvl(t2.settle_cnt,0),\",结算模块数量差:\",nvl(t1.settle_cnt,0)-nvl(t2.settle_cnt,0)) as alarm_data2,\n       if(nvl(t1.unsettle_cnt,0)==nvl(t2.unsettle_cnt,0),0,1) as alarm_flag3, \n       concat(\"基金-ads表待结算模块数量:\",nvl(t1.unsettle_cnt,0),\",dwd表待结算模块数量:\",nvl(t2.unsettle_cnt,0),\",待结算模块数量差:\",nvl(t1.unsettle_cnt,0)-nvl(t2.unsettle_cnt,0)) as alarm_data3\nfrom\n(\nselect count(case when data_type=1 then 1 end) as trade_cnt,count(case when data_type=2 then 1 end) as settle_cnt,count(case when data_type=3 then 1 end) as unsettle_cnt\nfrom sahm_ads.ads_sa_settlement_trade_all_qi\nwhere ds =  '${ds}'   and item_type=3\n)t1 \njoin \n(\nselect\n    count(case when order_type=1 then 1 end) as trade_cnt,count(case when order_type=2 then 1 end) as settle_cnt,count(case when order_type=3 then 1 end) as unsettle_cnt\nfrom sahm_dwd.dwd_sas_trd_statement_trade_info_di\nwhere (\n        (ds=(select max(trade_date) as fund_trade_date from sahm_dim.dim_sa_pub_trade_date_df where trade_date <= '${ds}' and fund_trade_status <> '0') and order_type in (1,2)) \n        or (ds=(select max(trade_date) as fund_trade_date from sahm_dim.dim_sa_pub_trade_date_df where trade_date <= '${ds}' and fund_trade_status <> '0') and order_type=3)\n    )\nand date_type=2  and status=1\n) t2 on 1=1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "基金交易模块数据",
+      "alarm_rule_description": "交易模块数据跨表比对"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据比对",
+      "monitor_name": "基金结算模块数据",
+      "alarm_rule_description": "结算模块数据跨表比对"
+    },
+    {
+      "alarm_flag_col": "alarm_flag3",
+      "alarm_data_col": "alarm_data3",
+      "monitor_type": "数据比对",
+      "monitor_name": "基金待结算模块数据",
+      "alarm_rule_description": "待结算模块数据跨表比对"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

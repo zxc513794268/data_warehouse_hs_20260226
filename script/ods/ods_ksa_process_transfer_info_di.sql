@@ -1,0 +1,30 @@
+SELECT 
+ \`id\`,
+    \`process_id\`,
+    \`node_code\`,
+    \`node_desc\`,
+    \`step_code\`,
+    \`step_desc\`,
+    \`status\`,
+    \`process_type\`,
+    \`target_type\`,
+    \`target_id\`,
+    \`features\`,
+    \`member_id\`,
+    \`send_by\`,
+    \`send_time\`,
+    \`receive_by\`,
+    \`receive_role_code\`,
+    \`receive_role_name\`,
+    \`handle_by\`,
+    \`handle_time\`,
+    \`handle_remark\`,
+    \`urgency\`,
+    \`dispatch_mode\`,
+    \`created_date\`,
+    \`created_by\`,
+    \`updated_date\`,
+    \`updated_by\` 
+ FROM  hs_crm_process.process_transfer_info
+ WHERE (updated_date >= '{{ ds }}') 
+ AND  \$CONDITIONS 

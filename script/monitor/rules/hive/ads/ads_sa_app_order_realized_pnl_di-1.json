@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-CRM",
+  "level": "ads",
+  "table_name": "ads_sa_app_order_realized_pnl_di",
+  "priority": "高",
+  "alarm_sql": "select if(t.cnt>0,1,0) as alarm_flag1,\n        concat(\"订单id重复数量:\",nvl(t.cnt,0)) as alarm_data1\nfrom\n  (\n          SELECT\n                  count(case when cnt>1 then 1 end) as cnt\n          FROM\n          (\n    SELECT\n                  exchange_type,order_id,count(1) as cnt\n    from sahm_ads.ads_sa_app_order_realized_pnl_di\n    where (ds = '${ds}' and market='SA') \n    OR \n      (\n      ds=(select max(trade_date) as last_trade_date_us \n      from sahm_dim.dim_sa_pub_trade_date_df where trade_date<'${ds}' and us_trade_status <> '0'\n          ) \n      and market='P'\n      )\n    group by exchange_type,order_id\n    ) tn\n ) t;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据量校验",
+      "monitor_name": "数据唯一性",
+      "alarm_rule_description": "订单id重复告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

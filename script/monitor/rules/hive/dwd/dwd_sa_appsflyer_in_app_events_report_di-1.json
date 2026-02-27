@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-ODS-DWD-MANUAL-NO-SETTLEMENT",
+  "level": "dwd",
+  "table_name": "dwd_sa_appsflyer_in_app_events_report_di",
+  "priority": "高",
+  "alarm_sql": "select if(t.cnt>0,1,0) as alarm_flag1,\n        concat(\"adset_id长度超过1000字长的数据量:\",nvl(t.cnt,0)) as alarm_data1\nfrom\n  (\n    select count(case when length(adset_id)>1000 then 1 end) as cnt \n    from sahm_dwd.dwd_sa_appsflyer_in_app_events_report_di \n    where ds='${ds}'\n ) t;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "业务数据监控",
+      "monitor_name": "adset_id字长监控",
+      "alarm_rule_description": "实时&下游ads字段设计1000字长,出现超过该字段长度数值告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_trd_settlement_trade_detail_di",
+  "priority": "高",
+  "alarm_sql": "select if(sum(if(nvl(t1.t_cnt,0)==nvl(t2.t_cnt,0),0,1))>=1,1,0) as alarm_flag1\n,array_join(collect_list(if(nvl(t1.t_cnt,0)<>nvl(t2.t_cnt,0),concat(\"日期：\",t1.ds,\",dws表数量:\",nvl(t1.t_cnt,0),\",dwd表数量:\",nvl(t2.t_cnt,0),\",数量差:\",nvl(t1.t_cnt,0)-nvl(t2.t_cnt,0)),null)),'@') as alarm_data1\n  from \n(select ds,count(1) as t_cnt\nfrom sahm_dws.dws_sas_trd_settlement_trade_detail_di a\nwhere (ds=(select max(trade_date) as last_trade_date\n        from sahm_dim.dim_sa_pub_trade_date_df\n        where trade_date< '${ds}'\n        and sa_trade_status <> '0') or ds='${ds}')  and settlement_status<>-99\ngroup by ds\n)t1 \njoin \n(\nselect ds,count(1) as t_cnt\nfrom (select *,max_by(settlement_status,ds) over(partition by account_owner_id,bss_success_id) as last_settlement_status,max_by(status,ds) over(partition by account_owner_id,bss_success_id) as last_status  from sahm_dwd.dwd_sas_trd_settlement_detail_record_pat_di \nwhere ds>=(select min(trade_date) as min_trade_date\n        from\n        (select trade_date from sahm_dim.dim_sa_pub_trade_date_df\n        where trade_date< '{${ds}'\n        and sa_trade_status <> '0'\n        order by trade_date desc\n        limit 15\n        ) a) and ds<=coalesce((select min(trade_date) as next_trade_date\n        from sahm_dim.dim_sa_pub_trade_date_df\n        where trade_date> '{${ds}'\n        and sa_trade_status <> '0'),'{${ds}') -- for支持历史数据重跑成交纠正\n           and nvl(status,1111)<>-99\n           and (settlement_status <> 1 or (settlement_status=1 and settlement_date = date_format(balance_log_date,\"yyyyMMdd\")))\n) a where (ds=(select max(trade_date) as last_trade_date\n        from sahm_dim.dim_sa_pub_trade_date_df\n        where trade_date< '${ds}'\n        and sa_trade_status <> '0') or ds='${ds}')\n        and (last_settlement_status=-99 and (last_status=7 and  settlement_status<>-99 or  settlement_status in (1,3,5,6) ) or last_settlement_status<>-99)\n \n  group by ds\n)t2 on 1=1 and t1.ds=t2.ds;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨层级数据比对,涉及成交纠正",
+      "alarm_rule_description": "将dws的与dwd的表的数据量进行对比"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

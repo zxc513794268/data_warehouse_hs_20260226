@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_stock_holding_qi",
+  "priority": "中",
+  "alarm_sql": "select if(round(nvl(t1.s_cnt,0),6)==round(nvl(t2.s_cnt,0)+nvl(t3.fund_value,0),6),0,1) as alarm_flag3, \n       concat(\"持仓市值差异:\",round(nvl(t1.s_cnt,0),6)-round(nvl(t2.s_cnt,0)+nvl(t3.fund_value,0),6),\",ads市值：\",round(nvl(t1.s_cnt,0),6),\",dws股票&dwd基金市值\",round(nvl(t2.s_cnt,0)+nvl(t3.fund_value,0),6)) as alarm_data3\n  from \n(select sum(market_value)  as s_cnt\nfrom sahm_ads.ads_sa_settlement_stock_holding_qi\nwhere ds =  '${ds}' \n)t1 \njoin \n(\nselect sum(case when a.stock_status=2 and  a.exchange_type='SA' and  a.suspens_date<(select min(trade_date) as trade_date from (select trade_date from sahm_dim.dim_sa_pub_trade_date_df where trade_date <= '${ds}' and sa_trade_status=1 order by trade_date desc limit 3 )) then 0 \n                     when a.stock_status=2 and  a.exchange_type='P' and  a.position_status=1 and  a.suspens_date<(select min(trade_date) as trade_date from (select trade_date from sahm_dim.dim_sa_pub_trade_date_df where trade_date <= '${ds}' and us_trade_status=1 order by trade_date desc limit 3 )) then 0  \n                     when  a.stock_status in (4,5) then 0\n                else nvl(a.market_value,0) end) as s_cnt\n from sahm_dws.dws_sas_ast_client_stock_inf_di a\nwhere  ds = '${ds}'\n)t2 on 1=1\nLEFT JOIN\n(\n    select sum(market_value) as fund_value from sahm_dwd.dwd_sas_trd_statement_holding_info_di where ds = '${ds}' and date_type=2 and status=1\n) t3 on 1=1\n;",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag3",
+      "alarm_data_col": "alarm_data3",
+      "monitor_type": "数据比对",
+      "monitor_name": "持仓模块:跨表比对持仓市值总和是否一致",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

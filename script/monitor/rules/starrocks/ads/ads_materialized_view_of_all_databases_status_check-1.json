@@ -1,0 +1,21 @@
+{
+  "monitor_dag": "DWH-KSA-DATA-QUALITY-MONITOR-MINUTE-SR",
+  "level": "ads",
+  "db_type":"starrocks",
+  "table_name": "ads_materialized_view_of_all_databases_status_check",
+  "priority": "高",
+  "alarm_sql": "SELECT\n    if(t.cnt=0,0,1) as alarm_flag1\n,concat(\"近30min物化视图刷新失败的数量:\",t.cnt,\",失败的任务task_name list(只展示200字长)：\",coalesce(tasknamelist,'')) as alarm_data1\nfrom (\nSELECT \ncount(1) as cnt \nFROM information_schema.task_runs \nwhere 1=1 \nand `database` IN ('sahm_ads','sahm_dws','sahm_dwd')\nAND `STATE`='FAILED'\nAND CREATE_TIME>=minutes_sub(current_time,30)\n) t\nleft join\n(\n\nSELECT \nSTATE\n,count(1) as cnt \n,group_concat(concat(`DATABASE`,'.',split(DEFINITION,' ')[3])) as tasknamelist\nFROM information_schema.task_runs \nwhere 1=1 \nand `database` IN ('sahm_ads','sahm_dws','sahm_dwd')\nAND `STATE`='FAILED'\nAND CREATE_TIME>=minutes_sub(current_time,30)\ngroup by `STATE`\n) t1 on 1=1\n;\n\n",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "物化视图刷新状态检查",
+      "monitor_name": "近30min有物化视图刷新失败",
+      "alarm_rule_description": "近30min有物化视图刷新失败,请即时确认"
+    }
+  ],
+  "alarm_recipients": "Byron,Wind",
+  "style_confs": "[{ \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"]}]",
+  "timely": "batch"
+}

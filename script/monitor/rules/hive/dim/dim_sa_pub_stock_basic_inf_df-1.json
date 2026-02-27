@@ -1,0 +1,27 @@
+{
+  "monitor_dag": "DWH-KSA-DIM-DATA",
+  "level": "dim",
+  "table_name": "dim_sa_pub_stock_basic_inf_df",
+  "priority": "高",
+  "alarm_sql": "SELECT IF(cnt = 0, 1, 0)                                        AS alarm_flag1\n     , '数据量为0'                                              AS alarm_data1\n     , IF(cnt != cnt_distinct, 1, 0)                            AS alarm_flag2\n     , CONCAT('总数据量：', cnt, ',去重后数据量:', cnt_distinct) AS alarm_data2\nFROM (SELECT COUNT(*)                                  AS cnt\n           , COUNT(DISTINCT exchange_type, stock_code) AS cnt_distinct\n      FROM sahm_dim.dim_sa_pub_stock_basic_inf_df\n      WHERE ds = '${ds}') t1",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据量",
+      "monitor_name": "股票基础信息表数据量监控",
+      "alarm_rule_description": "通过ds字段统计当天数据量，如果数据量等于0则告警"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "主键唯一",
+      "monitor_name": "股票基础信息表主键唯一监控",
+      "alarm_rule_description": "exchange_type+stock_code不唯一则告警"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

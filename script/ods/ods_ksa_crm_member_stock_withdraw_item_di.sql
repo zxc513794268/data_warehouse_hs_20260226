@@ -1,0 +1,30 @@
+SELECT 
+ id,
+    stock_withdraw_id,
+    member_id,
+    market,
+    stock_code,
+    stock_name,
+    quantity,
+    cost_price,
+    close_price,
+    commission,
+    reduce_commission,
+    settle_amount,
+    vat_amount,
+    flag_bit,
+    features,
+    features_version,
+    status,
+    transfer_status,
+    created_by,
+    created_date,
+    updated_by,
+    updated_date,
+    support_part_settlement,
+    branch,
+    settlement_quantity,
+    cancel_quantity 
+ FROM  hs_stock.member_stock_withdraw_item
+ WHERE  (updated_date >= '{{ ds }}')
+  AND  \$CONDITIONS 

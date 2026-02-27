@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_pub_user_first_data_df",
+  "priority": "高",
+  "alarm_sql": "select if(t1.s_cnt==t2.t_cnt,0,1) as alarm_flag1, \n       concat(\"dws首次行为表入资人数:\",nvl(t1.s_cnt,0),\",dws出入资金表入资人数:\",nvl(t2.t_cnt,0),\",数量差:\",nvl(t1.s_cnt,0)-nvl(t2.t_cnt,0)) as alarm_data1\n  from \n(select count(distinct member_id) as s_cnt\nfrom sahm_dws.dws_sas_pub_user_first_data_df\nwhere assets_in_date is not null\n)t1 \njoin \n(\nselect count(distinct member_id) as t_cnt FROM sahm_dws.dws_sas_trd_client_asset_jour_inf_di\nwhere ds='${ds}'\nand business_type in (1,3)\n)t2 on 1=1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据一致性",
+      "monitor_name": "入资人数一致性校验",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

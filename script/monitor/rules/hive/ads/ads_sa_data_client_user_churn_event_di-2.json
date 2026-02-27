@@ -1,0 +1,19 @@
+{
+    "monitor_dag": "DWH-KSA-ADS-DATA",
+    "level": "ads",
+    "table_name": "ads_sa_data_client_user_churn_event_di",
+    "priority": "高",
+    "alarm_sql": "select if(COUNT(1)>0 ,1,0) as alarm_flag  \n       ,'is_onlysell_giftedstock=1   and sell_giftedstock_count=0'    as alarm_data\nfrom sahm_ads.ads_sa_data_client_user_churn_event_di \nwhere ds ='${ds}' and is_onlysell_giftedstock=1   and sell_giftedstock_count=0;",
+    "schedule_frequency": "DAY",
+    "rules_desc": [
+        {
+            "alarm_flag_col": "alarm_flag",
+            "alarm_data_col": "alarm_data",
+            "monitor_type": "数据比对",
+            "monitor_name": "赠股监控",
+            "alarm_rule_description": "赠股监控"
+        }
+    ],
+    "alarm_recipients": "richard.liu",
+    "timely": "batch"
+}

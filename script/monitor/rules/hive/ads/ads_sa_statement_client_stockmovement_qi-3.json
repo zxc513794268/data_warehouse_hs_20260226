@@ -1,0 +1,29 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_statement_client_stockmovement_qi",
+  "priority": "高",
+  "alarm_sql": "select if(t.cnt==t1.cnt,0,1) as alarm_flag1,\n       concat(\"ads基金数量:\",t.cnt,\",dwd基金数量:\",t1.cnt,\",数量差:\",t.cnt-t1.cnt) as alarm_data1,\n       if(nvl(t.amt,0)==nvl(t1.amt,0),0,1) as alarm_flag2,\n       concat(\"ads基金变动数量:\",t.cnt,\",dwd基金变动数量:\",t1.cnt,\",变动数量差:\",t.cnt-t1.cnt) as alarm_data2\n \nfrom\n(\n    SELECT\n    COUNT(1) as cnt\n    ,sum(in_out_amount) as amt\n    from sahm_ads.ads_sa_statement_client_stockmovement_qi \n    where ds = '${ds}'\n    and item_type=3\n) t \nleft join\n(\n    SELECT\n    count(1) as cnt\n    ,sum(units) as amt\n    FROM sahm_dwd.dwd_sas_trd_statement_shares_info_di\n    where ds = '${ds}'\n    and date_type=2\n    and status=1\n) t1 on 1=1\n ;",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "证券变动:跨表基金数量比对",
+      "alarm_rule_description": "基金监控数量不一致"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据比对",
+      "monitor_name": "证券变动:跨表比对校验基金变动数量",
+      "alarm_rule_description": "基金监控变动数量不一致"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

@@ -1,0 +1,33 @@
+SELECT 
+ id,
+    member_id,
+    hs_no,
+    coupon_template_id,
+    market_type,
+    coupon_type,
+    effective_way,
+    status,
+    begin_time,
+    end_time,
+    activated,
+    activated_time,
+    delay_days,
+    source_type,
+    source_id,
+    activity_id,
+    mission_set_id,
+    mission_set_expired,
+    exchanged_time,
+    credited,
+    arrival_time,
+    remark,
+    exchange_stock_code,
+    created_time,
+    created_by,
+    updated_time,
+    updated_by,
+    features,
+    features_version 
+ FROM  hs_coupon.member_coupon
+ WHERE  (updated_time >= '{{ ds }}')
+  AND  \$CONDITIONS 

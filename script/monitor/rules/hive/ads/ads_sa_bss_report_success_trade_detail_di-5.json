@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_success_trade_detail_di",
+  "priority": "中",
+  "alarm_sql": "select if(coalesce(t1.s_cnt,0)==coalesce(t2.t_cnt,0),0,1) as alarm_flag5, \n       coalesce(t1.s_cnt,0)-coalesce(t2.t_cnt,0) as alarm_data5\n  from \n(select '${ds}' as ds,sum(entrust_price)  as s_cnt\nfrom sahm_ads.ads_sa_bss_report_success_trade_detail_di\nwhere ds =  '${ds}' \n)t1 \njoin \n(\nselect sum(entrust_price)  as t_cnt\n from sahm_dws.dws_sas_trd_client_success_entrust_di\nwhere  ds = '${ds}' and  status !=-99 \n)t2 on 1=1\n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag5",
+      "alarm_data_col": "alarm_data5",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验价格总和是否一致",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

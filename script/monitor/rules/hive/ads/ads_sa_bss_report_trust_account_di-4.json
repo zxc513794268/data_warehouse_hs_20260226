@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_trust_account_di",
+  "priority": "高",
+  "alarm_sql": "SELECT\n    if(t.cnt=0,0,1) as alarm_flag1\n    ,concat(\"change大于0的资金号数量:\",t.cnt,\",异常资金号list：\",coalesce(SUBSTR(fundaccountList,1,200),'')) as alarm_data1\n  FROM \n(\nSELECT \n count(case when is_deleted_day=0 and coalesce((repayment_of_margin+pre_buy_remaining+t_buy_initial+pre_sell+option_exercise_assignment+t_sell+pre_2001),0)+coalesce(change,0)<>0 then 1 end) as cnt\n ,array_join(collect_list(case when coalesce((repayment_of_margin+pre_buy_remaining+t_buy_initial+pre_sell+option_exercise_assignment+t_sell+pre_2001),0)+coalesce(change,0)<>0 then cast(fund_account as string) end), ',') as  fundaccountList\nFROM sahm_ads.ads_sa_bss_report_trust_account_di \nwhere 1=1 \nand ds='${ds}'\n) t",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据校验",
+      "monitor_name": "change业务校验",
+      "alarm_rule_description": "change关系式不等于0的数量监控"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "style_confs": "[{ \"group\": \"group_tar\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"]}]",
+  "timely": "batch"
+}

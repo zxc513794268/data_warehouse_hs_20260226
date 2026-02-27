@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_ast_trade_cost_detail_di",
+  "priority": "高",
+  "alarm_sql": "select if(t1.cnt=0,0,1) as alarm_flag1, \n       concat(\"流水金额异常数据:\",nvl(t1.cnt,0)) as alarm_data1\n  from \n(select count(case when from_source_type=55 and transfer_biz_type not in (25,29) and add_share>=1 and proceeds=0 then 1 end) as cnt\nfrom sahm_dws.dws_sas_ast_trade_cost_detail_di\nwhere ds =  '${ds}' \n) t1",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据准确性校验",
+      "monitor_name": "公司行动流水金额异常数据监控",
+      "alarm_rule_description": "公司行动流水金额异常数据告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

@@ -1,0 +1,65 @@
+create external table  sahm_dwd.dwd_sas_ast_us_holding_log_di ( 
+`ID` bigint  COMMENT "主键ID" ,
+`CLIENT_ID` string  COMMENT "客户号",
+`FUND_ACCOUNT` string  COMMENT "资金号",
+`ACCOUNT_OWNER_ID` bigint  COMMENT "客户id" ,
+`ASSET_ACCOUNT_ID` bigint  COMMENT "资产id" ,
+`STOCK_CODE` string  COMMENT "证券代码" ,
+`STOCK_ID` bigint  COMMENT "证券基础信息id" ,
+`STOCK_NAME` string  COMMENT "证券名称" ,
+`CURRENCY` int  COMMENT "币种" ,
+`TRANSFER_DIRECTION` int  COMMENT "资金变动方向" ,
+`QUANTITY` decimal(32,9)  COMMENT "交易股数" ,
+`TRADE_PRICE` decimal(32,9)  COMMENT "交易价格" ,
+`TRADE_TIME` string  COMMENT "交易时间" ,
+`END_HOLDING_BALANCE_SHARE` bigint  COMMENT "期末用户持有数量" ,
+`END_INFLATED_SHARE` bigint  COMMENT "期末虚增数量" ,
+`END_TRADE_FREEZE_BALANCE_SHARE` bigint  COMMENT "期末交易冻结数量" ,
+`END_TODAY_TRADE_BUY_SHARE` bigint  COMMENT "期末当日买入数量" ,
+`END_TODAY_TRADE_SELL_SHARE` bigint  COMMENT "期末当日卖出数量" ,
+`END_OTHER_FREEZE_BALANCE_SHARE` bigint  COMMENT "期末其他非交易冻结数量" ,
+`END_LAW_FREEZE_BALANCE_SHARE` bigint  COMMENT "期末法务冻结数量" ,
+`END_BALANCE_SHARE_COST_PRICE` decimal(32,9)  COMMENT "期末持股成本价" ,
+`TRANSFER_BIZ_TYPE` int  COMMENT "交易业务类型" ,
+`FROM_SOURCE_ID` bigint  COMMENT "幂等id" ,
+`FROM_SOURCE_TYPE` int  COMMENT "幂等类型，即某个数据表" ,
+`STATUS` int  COMMENT "流水状态默认为normal=1,delete =-99" ,
+`VERIFY_MD5` string  COMMENT "有效签名串" ,
+`FLAG_BIT` bigint  COMMENT "位移标记" ,
+`FEATURES` string  COMMENT "扩展json数据结构" ,
+`CREATE_TIME_UTC` string  COMMENT "创建时间" ,
+`UPDATE_TIME_UTC` string  COMMENT "修改时间" ,
+`END_NEED_SETTLE_IN_FROM_PARTY` bigint  COMMENT "期末未交收" ,
+`END_CURRENT_SHARE` bigint  COMMENT "期末当前持有" ,
+`BFO_CURRENT_SHARE` bigint  COMMENT "期初当前持仓" ,
+`BFO_HOLDING_BALANCE_SHARE` bigint  COMMENT "期初日初已交收" ,
+`BFO_NEED_SETTLE_IN_FROM_PARTY` bigint  COMMENT "期初日初未交收" ,
+`BFO_INFLATED_SHARE` bigint  COMMENT "期初虚增数量" ,
+`BFO_TRADE_FREEZE_BALANCE_SHARE` bigint  COMMENT "期初冻结数量" ,
+`BFO_TODAY_TRADE_BUY_SHARE` bigint  COMMENT "期初买入数量" ,
+`BFO_TODAY_TRADE_SELL_SHARE` bigint  COMMENT "期初卖出数量" ,
+`BFO_OTHER_FREEZE_BALANCE_SHARE` bigint  COMMENT "期初非交易冻结数量" ,
+`BFO_LAW_FREEZE_BALANCE_SHARE` bigint  COMMENT "期初法务冻结数量" ,
+`STOCK_TYPE` bigint  COMMENT "证券类别" ,
+`TRADE_PLATFORM` int  COMMENT "交易平台" ,
+`TRADE_DATE` string  COMMENT "取日历配置中的交易日期， 不是系统时间" ,
+`ADD_SHARE` bigint  COMMENT "发生股数， 区分正负" ,
+`OCCUR_TIME` string  COMMENT "发送时间" ,
+`FROM_SOURCE_SUB_ID` bigint  COMMENT "来源业务数据子项" ,
+`BALANCE_LOG_DATE` string  COMMENT "头寸流水发生日,yyyymmdd格式" ,
+`OPERATOR_ID` bigint  COMMENT "操作员ID" ,
+`OPERATOR_NAME` string  COMMENT "操作员姓名" ,
+`LOGIN_ID` string  COMMENT "操作员登录帐号" ,
+`OTHER_BIZ_CODE` string  COMMENT "流水业务编码" ,
+`BIZ_DESC` string  COMMENT "流水业务描述。与恒生系统的备注对应" ,
+`BFO_BALANCE_SHARE_COST_PRICE` decimal(32,9)  COMMENT "期前持仓成本价" 
+,`load_time` string COMMENT '加载时间'  
+,`source_sys_ident` string COMMENT '源系统简称' 
+ ,`source_inst` string COMMENT '源系统名称' 
+,`source_eng_tab_name` string COMMENT '源系统表名' )
+comment ''
+ partitioned by (ds string) 
+ row format serde 'org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe'
+stored as inputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat'
+outputformat 'org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat'
+location 'oci://sahm-hs-onedata-prod@ax3kxp5i6fok/batch/sahm_dwd/dwd_sas_ast_us_holding_log_di' 

@@ -1,0 +1,47 @@
+CREATE EXTERNAL TABLE sahm_ads.ads_sa_bss_report_branch_holding_detail_pat_di (
+ id                                    STRING                  COMMENT '唯一键 id+market'
+ ,report_date                          STRING                  COMMENT  '报表日期'
+ ,trade_date                           STRING                  COMMENT  '交易日期'
+ ,account_owner_id                     BIGINT                  COMMENT '客户ID'
+ ,asset_account_id                     BIGINT                  COMMENT '资产账户ID'
+ ,fund_account                         BIGINT                  COMMENT '资金账户ID'
+ ,client_name                          STRING                  COMMENT '客户姓名'
+ ,wht_rate                             decimal(32,9)           COMMENT '预扣税优惠税率'
+ ,client_category                      STRING                  COMMENT  '客户账户类型:C or M'
+ ,currency                             STRING                  COMMENT  '货币'
+ ,stock_code                           STRING                  COMMENT  '证券代码'
+ ,stock_name                           STRING                  COMMENT '证券名称'
+ ,stock_type                           STRING                  COMMENT '证券类型'
+ ,market                               STRING                  COMMENT '市场'
+ ,account_status                       BIGINT                  COMMENT '账户状态'
+ ,current_share                        decimal(32,9)           COMMENT '持股数量'
+ ,holding                              decimal(32,9)           COMMENT  '已交收数量'
+ ,underdue                             decimal(32,9)           COMMENT '未交收数量'
+ ,net_holding                          decimal(32,9)           COMMENT  '账面数量'
+ ,unavailability                       decimal(32,9)           COMMENT  '做多不可卖数量'
+ ,available                            decimal(32,9)           COMMENT  '做多可卖数量'
+ ,market_price                         decimal(32,9)           COMMENT  '市场价'
+ ,net_stock_market_value               decimal(32,9)           COMMENT '证券市值'
+ ,stock_market_value                   decimal(32,9)           COMMENT  '证券市值'
+ ,fx_rate                              decimal(32,9)           COMMENT '汇率'
+ ,custodian_id                         BIGINT                  COMMENT '托管商ID'
+ ,custodian                            STRING                  COMMENT '托管商'
+ ,sub_custodian                        STRING                  COMMENT '托管子仓'
+ ,trade_platform                       STRING                  COMMENT '平台'
+ ,suspend_status                       STRING                  COMMENT '冻结状态'
+ ,shortable                            STRING                  COMMENT '可沽空'
+ ,inflated_share                       BIGINT                  COMMENT '虚增虚减'
+ ,statement_category                   int                     COMMENT '结算方式'
+ ,balance_log_date                     BIGINT                  COMMENT '营业日'
+ ,branch_id                     string                  COMMENT '子仓id'
+ )COMMENT '账户持仓信息'
+ PARTITIONED BY (
+   ds string)
+ ROW FORMAT SERDE
+   'org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe'
+ STORED AS INPUTFORMAT
+   'org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat'
+ OUTPUTFORMAT
+   'org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat'
+ LOCATION
+   's3a://sa-hs-onedata-uat/batch/sahm_ads/ads_sa_bss_report_branch_holding_detail_pat_di';

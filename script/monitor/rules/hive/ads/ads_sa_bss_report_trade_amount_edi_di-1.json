@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_trade_amount_edi_di",
+  "priority": "高",
+  "alarm_sql": "SELECT  if(a.cnt > 0,1,0) AS alarm_flag\n       ,a.cnt             AS alarm_data\nFROM\n(\n\tSELECT  COUNT(1) AS cnt\n\tFROM sahm_ads.ads_sa_bss_report_trade_amount_edi_di\n\tWHERE ds = '${ds}'\n\tAND (bizcode is null) \n) a",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "空值",
+      "monitor_name": "字段非空非零校验",
+      "alarm_rule_description": "bizcode字段不为空检测"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch"
+}

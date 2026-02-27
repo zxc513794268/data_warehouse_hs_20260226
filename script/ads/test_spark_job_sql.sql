@@ -1,0 +1,1 @@
+select *from sahm_ads.ads_sas_data_user_invite_relation_data_di limit 10;

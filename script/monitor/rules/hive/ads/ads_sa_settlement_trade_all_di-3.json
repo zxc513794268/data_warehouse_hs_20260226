@@ -1,0 +1,36 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-DAY",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_trade_all_di",
+  "priority": "高",
+  "alarm_sql": "select if(nvl(t1.cnt,0)==nvl(t2.cnt,0),0,1) as alarm_flag1, \n       concat(\"待结算-ads表交易数量:\",nvl(t1.cnt,0),\",dwd表交易数量:\",nvl(t2.cnt,0),\",交易数量差:\",nvl(t1.cnt,0)-nvl(t2.cnt,0)) as alarm_data1,\n       if(nvl(t1.total_balance,0)==nvl(t2.total_balance,0),0,1) as alarm_flag2, \n       concat(\"待结算-ads表交易金额:\",nvl(t1.total_balance,0),\",dwd表交易金额:\",nvl(t2.total_balance,0),\",交易金额差:\",nvl(t1.total_balance,0)-nvl(t2.total_balance,0)) as alarm_data2,\n       if(nvl(t1.unsettle_balance,0)==nvl(t2.unsettle_balance,0),0,1) as alarm_flag3, \n       concat(\"待结算-ads表交收金额:\",nvl(t1.unsettle_balance,0),\",dwd表交收金额:\",nvl(t2.unsettle_balance,0),\",交收金额差:\",nvl(t1.unsettle_balance,0)-nvl(t2.unsettle_balance,0)) as alarm_data3\n  from \n(select count(1) as cnt,nvl(sum(balance),0) as total_balance,nvl(sum(settle_balance),0) as unsettle_balance\nfrom sahm_ads.ads_sa_settlement_trade_all_di\nwhere ds =  '${ds}'  and data_type=3 and nvl(item_type,1)=1 \n)t1 \njoin \n(\nselect sum(cnt) as cnt,nvl(sum(total_balance),0) as total_balance,nvl(sum(unsettle_balance),0) as unsettle_balance\n from \n  (\nselect count(1) as  cnt,sum(amount) as total_balance,sum(net_amount) as unsettle_balance from\n( select member_id,sum(amount) as amount,sum(if(settlement_status=6,net_amount-settle_net_amount,net_amount)) as net_amount from sahm_dws.dws_sas_trd_settlement_trade_detail_di \n    where  exchange_type='SA'\n  \n    and  \n    (\n        (\n            ds=(select max(trade_date) as latest_sa_trade_date from sahm_dim.dim_sa_pub_trade_date_df where trade_date <= '${ds}' and sa_trade_status <> '0' ) \n            and  settlement_status in (2,4,6) \n        )\n        or\n        (\n            ds=(select min(trade_date) as next_trade_date from sahm_dim.dim_sa_pub_trade_date_df where trade_date> '${ds}' and sa_trade_status <> '0') and settlement_status=2 and get_json_object(features,\"$.rectifyOrigId\") is not null \n        ) \n    )\n    and trade_date<=(select max(trade_date) as latest_sa_trade_date from sahm_dim.dim_sa_pub_trade_date_df where trade_date <= '${ds}' and sa_trade_status <> '0' ) \n   group by member_id,client_id,account_owner_id,balance_log_date,fund_account,sequence_no,stock_code,stock_name,stock_name_en,stock_type,stock_plate,money_type,exchange_type,entrust_bs,trade_date,intent_settlement_date\n) a1\nunion all\nselect count(1) as cnt,sum(balance) as total_balance,sum(clear_balance) as unsettle_balance \nfrom    (\n    select exchange_type, gloss_amount as balance,settle_amount as clear_balance,trade_date\n           ,FROM_UNIXTIME(UNIX_TIMESTAMP(cast (money_settle_date as string), 'yyyyMMdd'), 'yyyy-MM-dd')     AS date_back_fund\n           ,FROM_UNIXTIME(UNIX_TIMESTAMP(cast (holding_settle_date as string), 'yyyyMMdd'), 'yyyy-MM-dd')   AS date_back_stk\n           ,ds\n    from sahm_dwd.dwd_sas_trd_trade_view_for_app_di\n    where ds<='${ds}' and ds>=date_sub('${ds}',20) and status <> -99\n    ) a2 \nwhere exchange_type='P' and trade_date <= (select max(trade_date) as us_trade_date\n                from sahm_dim.dim_sa_pub_trade_date_df\n                where trade_date < '${ds}'\n                and us_trade_status <> '0'\n                                )\nand (date_back_fund > (select   max(trade_date) as latest_us_settle_date\n            from sahm_dwd.dwd_sas_trd_money_account_balance_log_di\n            where ds <='${ds}' and ds>=date_sub('${ds}',15)\n            and transfer_biz_type = 82\n            and currency = 'USD'\n                       ) \n     or  date_back_stk > (select   max(trade_date) as latest_us_settle_date\n            from sahm_dwd.dwd_sas_trd_money_account_balance_log_di\n            where ds <='${ds}' and ds>=date_sub('${ds}',15)\n            and transfer_biz_type = 82\n            and currency = 'USD'\n                         )\n     )\n  ) aa\n) t2 on 1=1\n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验待结算数据条数",
+      "alarm_rule_description": "待结算类型:将ads的与dws的表的结算数据量进行对比"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验待结算数据的总交易金额",
+      "alarm_rule_description": "待结算类型：将ads的与dws的表的总交易额进行对比"
+    },
+    {
+      "alarm_flag_col": "alarm_flag3",
+      "alarm_data_col": "alarm_data3",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验待结算数据的总待交收金额",
+      "alarm_rule_description": "待结算类型：将ads的与dws的表的总待交收额进行对比"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_invoice_settlement\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] },{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

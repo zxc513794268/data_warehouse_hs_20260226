@@ -1,0 +1,29 @@
+{
+  "monitor_dag": "DWH-KSA-ODS-DWD-AD",
+  "level": "ads",
+  "table_name": "dwd_sa_ad_report_daily_tiktok_di",
+  "priority": "中",
+  "alarm_sql": "select\n\tif(cnt > 0, 1, 0) as alarm_flag1, \n\tif(cnt > 0, concat('${ds}','分区的',date_sub('${ds}', 1),'比',date_sub('${ds}', 1),'分区的广告系列',date_sub('${ds}', 1),'多：',campaign_id),'') as alarm_data1,\n\tif(pre_cnt > 0, 1, 0) as alarm_flag2, \n\tif(pre_cnt > 0, concat('${ds}','分区的',date_sub('${ds}', 1),'比',date_sub('${ds}', 1),'分区的广告系列',date_sub('${ds}', 1),'少：',pre_campaign_id),'') as alarm_data2\nfrom (\n\tselect\n\t    count(1) as a,\n\t\tt1.ds,\n\t\tt1.report_date,\n\t\tsum(case when t1.ds is not null and t2.ds is null then 1 else 0 end) as cnt,\n\t\tconcat_ws(',',collect_set(case when t1.ds is not null and t2.ds is null then t1.campaign_id end)) as campaign_id,\n\t\tt2.ds as pre_ds,\n\t\tt2.report_date pre_report_date,\n\t\tsum(case when t1.ds is null and t2.ds is not null then 1 else 0 end) as pre_cnt,\n\t\tconcat_ws(',',collect_set(case when t1.ds is null and t2.ds is not null then t2.campaign_id else 0 end)) as pre_campaign_id\n\tfrom (\n\t\tselect ds,report_date,campaign_id \n\t\tfrom sahm_dwd.dwd_sa_ad_report_daily_tiktok_di \n\t\twhere ds = '${ds}' and report_date = date_sub('${ds}', 1) \n\t\tand (book_cost>0 or impression_cnt>0 or click_cnt>0 or ad_conversions_cnt>0)\n\t\tgroup by ds,report_date,campaign_id\n\t) t1\n\tfull join (\n\t\tselect ds,report_date,campaign_id \n\t\tfrom sahm_dwd.dwd_sa_ad_report_daily_tiktok_di\n\t\twhere ds = date_sub('${ds}', 1) and report_date = date_sub('${ds}', 1)\n\t\tand (book_cost>0 or impression_cnt>0 or click_cnt>0 or ad_conversions_cnt>0)\n\t\tgroup by ds,report_date,campaign_id\n\t) t2\n\ton t1.report_date=t2.report_date \n\tand t1.campaign_id=t2.campaign_id\n\tgroup by t1.ds,t1.report_date,t2.ds,t2.report_date\n) t\norder by (cnt+pre_cnt) desc limit 1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "波动性",
+      "monitor_name": "tiktok新建广告系列监控",
+      "alarm_rule_description": "新建广告系列监控"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "波动性",
+      "monitor_name": "google&apple新建广告系列监控",
+      "alarm_rule_description": "新建广告系列监控"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "广告",
+  "feishu_on_normal": 0,
+  "is_break": 0,
+  "style_confs": "[{ \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] }]"
+}

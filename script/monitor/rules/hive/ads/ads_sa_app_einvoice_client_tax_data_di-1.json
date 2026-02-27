@@ -1,0 +1,23 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_app_einvoice_client_tax_data_di",
+  "priority": "中",
+  "alarm_sql": "select if(cnt != invoice_cnt, 1, 0)                                   as alarm_flag1\n     , concat('数据量不一致，cnt：', cnt, '，invoice_cnt：', invoice_cnt) as alarm_data1\nfrom (select count(*)                   cnt\n           , count(distinct invoice_id) invoice_cnt\n      from sahm_ads.ads_sa_app_einvoice_client_tax_data_di\n      where ds = '${ds}') t1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "唯一性",
+      "monitor_name": "发票数据唯一性校验",
+      "alarm_rule_description": "invoice_id+ds唯一"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "发票",
+  "feishu_on_normal": 1,
+  "is_break": 1,
+  "style_confs": "[ { \"group\": \"group_invoice_settlement\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] },  { \"group\": \"group_invoice\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_invoice\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

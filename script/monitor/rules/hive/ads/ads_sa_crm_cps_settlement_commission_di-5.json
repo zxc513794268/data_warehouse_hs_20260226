@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_crm_cps_settlement_commission_di",
+  "priority": "高",
+  "alarm_sql": "with settle_tb as \n(\n    select \n        case when max(trade_date) is null then 0 else 1 end as is_settle\n        ,coalesce(replace(max(trade_date),'-',''),'') as current_settle_date\n    from sahm_dwd.dwd_sas_trd_money_account_balance_log_di\n    where ds ='${ds}' \n    and transfer_biz_type = 82\n    and currency = 'USD'\n)\n\nselect if(a.is_settle==b.is_settle,0,1) as alarm_flag1,\n       concat(\"当天cps美股交收情况与实际\",if(a.is_settle==b.is_settle,\"一致\",\"不一致\"),\",实际流水中交收状态为:\",b.is_settle,\",交收日期为：\",b.current_settle_date) as alarm_data1\nfrom (\nselect case when count(1)>0 then 1 else 0 end as is_settle\n from sahm_ads.ads_sa_crm_cps_settlement_commission_di  t\n\n where ds = '${ds}'  and exchange_type='P' and settle_status=1 \n) a \n left join settle_tb b  on 1=1",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "业务准确性校验",
+      "monitor_name": "美股当天交收情况校验",
+      "alarm_rule_description": "美股当天应当交收,实际task未生成交收数据"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

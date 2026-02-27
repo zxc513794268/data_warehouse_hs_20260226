@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-ODS-DWD-SETTLEMENT",
+  "level": "dwd",
+  "table_name": "dwd_sas_trd_trade_view_for_app_di",
+  "priority": "高",
+  "alarm_sql": "WITH tmp AS\n(\nSELECT  trade_date\n       ,row_number() over(order by trade_date ) AS rk\nFROM sahm_dim.dim_sa_pub_trade_date_df\nWHERE trade_date <= date_add('${ds}', 20)\nAND trade_date >= date_sub('${ds}', 20)\nAND us_trade_status <> '0' \n),us_entrust as (\n   select\n     a.trade_view_id\n     ,a.trade_date\n     ,SUM(case when (nvl(c.rk,0) - nvl(b.rk,0)) in (0,1,2) THEN 0 else 1 end ) AS option_exercise\n    from (\n        select \n        trade_view_id\n        ,FROM_UNIXTIME(UNIX_TIMESTAMP(cast (money_settle_date as string), 'yyyyMMdd'), 'yyyy-MM-dd')     AS money_settle_date\n        ,trade_date \n        from sahm_dwd.dwd_sas_trd_us_security_success_entrust_di \n        where ds>=date_sub('${ds}', 20) and ds<=date_add('${ds}', 20) and FLAG_BIT in (2,4,8)\n       )a\n    LEFT JOIN tmp b\nON a.trade_date = b.trade_date\nLEFT JOIN tmp c\nON a.money_settle_date= c.trade_date\n   group by a.trade_view_id,a.trade_date\n)\nSELECT  if(nvl(t1.s_cnt,0) == 0,0,1) AS alarm_flag1\n       ,nvl(t1.s_cnt,0)                AS alarm_data1\nFROM\n(\nSELECT  SUM(case WHEN stock_type = 'OPTION' AND (settlement_rk - trade_rk) <= 1 THEN 0 \n                     when nvl(stock_type,'') <> 'OPTION' and actualDate<date_format(trade_date,\"yyyyMMdd\") and option_exercise=0 then 0\n                     WHEN nvl(stock_type,'') <> 'OPTION' AND (settlement_rk - trade_rk) <= 1 THEN 0 \n                    else 1 end ) AS s_cnt\nFROM\n(\nSELECT \n       nvl(b.rk,0) AS trade_rk\n       ,nvl(c.rk,0) AS settlement_rk\n       ,CASE WHEN length(a.stock_code) = 21 THEN 'OPTION'  ELSE 'STOCK' END as stock_type\n       ,a.trade_date\n       ,FROM_UNIXTIME(UNIX_TIMESTAMP(cast (a.money_settle_date as string), 'yyyyMMdd'), 'yyyy-MM-dd')     AS money_settle_date\n       ,nvl(get_json_object(features,\"$.actualDate\"),0) as actualDate\n       ,d.option_exercise\nFROM sahm_dwd.dwd_sas_trd_trade_view_for_app_di a\nLEFT JOIN tmp b\nON a.trade_date = b.trade_date\nLEFT JOIN tmp c\nON FROM_UNIXTIME(UNIX_TIMESTAMP(cast (a.money_settle_date as string), 'yyyyMMdd'), 'yyyy-MM-dd') = c.trade_date\nleft join us_entrust  d\non a.id=d.trade_view_id and a.trade_date = d.trade_date\nWHERE a.ds='${ds}' and a.exchange_type = 'P'  and a.status <> -99\n) t\n) t1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "数据中美股交易日与钱交收日校验",
+      "alarm_rule_description": "数据中美股交易日与钱交收日在交易日上间隔天数校验：\n1.美股期权中钱交收日-交易日 !=1 \n2.美股非期权，即stock中\n期权行权指派类型为钱交收日-交易日 not in (0,1,2)\n或者 其余类型 钱交收日-交易日 !=2\n以上情况出现时即会异常告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

@@ -1,0 +1,30 @@
+SELECT 
+ id,
+    rebate_contract_id,
+    member_id,
+    member_coupon_id,
+    fund_account,
+    market_type,
+    security_type,
+    trade_order_id,
+    trade_amount,
+    trade_commission,
+    trade_date,
+    calc_result_type,
+    currency,
+    rebate_amount,
+    rebate_actual_amount,
+    status,
+    error_message,
+    finish_time,
+    remark,
+    features,
+    version,
+    created_time,
+    created_by,
+    updated_time,
+    updated_by,
+    rebate_type 
+ FROM  hs_coupon.order_rebate_record
+ WHERE  (updated_time >= '{{ ds }}')
+  AND  \$CONDITIONS 

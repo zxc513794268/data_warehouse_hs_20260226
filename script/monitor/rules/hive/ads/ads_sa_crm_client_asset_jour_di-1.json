@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-CRM",
+  "level": "ads",
+  "table_name": "ads_sa_crm_client_asset_jour_di",
+  "priority": "中",
+  "alarm_sql": "select if(cnt != distinct_cnt, 1, 0)                                   as alarm_flag1\n     , concat('数据量不一致，cnt：', cnt, '，distinct_cnt：', distinct_cnt) as alarm_data1\nfrom (select count(*)                   cnt\n           , count(distinct member_id,trade_date,business_type) distinct_cnt\n      from sahm_ads.ads_sa_crm_client_asset_jour_di\n      where ds = '${ds}') t1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "唯一性",
+      "monitor_name": "member_id+trade_date+business_type唯一",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "timely": "batch"
+}

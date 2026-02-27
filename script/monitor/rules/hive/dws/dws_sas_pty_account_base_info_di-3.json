@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_pty_account_base_info_di",
+  "priority": "高",
+  "alarm_sql": "SELECT IF(a.cnt <> b.cnt, 1, 0) AS alarm_flag\n     , CONCAT('数据量一致性对比: dwd_sas_acc_base_money_account_di:', a.cnt, ', dws_sas_pty_account_base_info_di:',\n              b.cnt)            AS alarm_msg\nFROM (\n         SELECT COUNT(1) AS cnt\n         FROM sahm_dwd.dwd_sas_acc_base_money_account_di\n         WHERE ds = '${ds}'\n     ) a\nLEFT JOIN (\n              SELECT COUNT(1) AS cnt\n              FROM sahm_dws.dws_sas_pty_account_base_info_di\n              WHERE ds = '${ds}'\n          ) b\nON 1 = 1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_msg",
+      "monitor_type": "一致性校验",
+      "monitor_name": "数据一致性校验",
+      "alarm_rule_description": "数据量一致性校验未通过dws&dwd，请注意!"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

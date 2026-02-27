@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_cash_balance_summary_di",
+  "priority": "中",
+  "alarm_sql": "select if(count(1)>1,1,0) as alarm_flag1,\n       count(1) as alarm_data1\n  from sahm_ads.ads_sa_bss_report_cash_balance_summary_di \n where ds = '${ds}'\n and (english_name  is null or english_name='' or account_owner_name is null or account_owner_name='' or chinese_name is null or chinese_name='')\n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "空值",
+      "monitor_name": "字段非空非零校验",
+      "alarm_rule_description": "姓名不能为null"
+    }
+  ],
+  "alarm_recipients": "jacci",
+  "timely": "batch"
+}

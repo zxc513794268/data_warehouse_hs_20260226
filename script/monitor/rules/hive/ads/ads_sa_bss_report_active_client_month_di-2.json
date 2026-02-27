@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_active_client_month_di",
+  "priority": "中",
+  "alarm_sql": "select if(cnt>0,1,0) as alarm_flag1,\n       nvl(cnt,0) as alarm_data1\n  from \n(\nselect sum(case when a_cnt>1 then 1 else 0 end) as cnt from (\nselect report_month, client_ac,account_type,count(1) as a_cnt\n  from sahm_ads.ads_sa_bss_report_active_client_month_di \n where ds  =date_format( '${ds}','yyyy-MM')\n group by report_month, client_ac,account_type\n )a \n) t \n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据唯一性",
+      "monitor_name": "数据唯一性校验",
+      "alarm_rule_description": "同一分区&同一个用户-资金账号&同一个账号类型只有一条记录"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

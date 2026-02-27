@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_trd_client_asset_jour_inf_di",
+  "priority": "高",
+  "alarm_sql": "select if(nvl(t1.total_amount,0)==nvl(t2.total_amount,0),0,1) as alarm_flag1, \n       concat(\"dws表出金金额:\",nvl(t1.total_amount,0),\",dwd表出金金额:\",nvl(t2.total_amount,0),\",数量差:\",nvl(t1.total_amount,0)-nvl(t2.total_amount,0)) as alarm_data1\n  from \n(select sum(nvl(balance,0)) as total_amount\nfrom sahm_dws.dws_sas_trd_client_asset_jour_inf_di\nwhere ds =  '${ds}'  and business_type=2\n)t1 \njoin \n(\nselect sum(nvl(amount,0)) as total_amount\nfrom sahm_dwd.dwd_sas_agt_member_money_withdraw_df where status = 2 \nand date_format(end_date,'yyyy-MM-dd')<= '${ds}' \n)t2 on 1=1\n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨层级数据比对",
+      "alarm_rule_description": "将dws的与dwd的表的出金金额balance进行对比"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

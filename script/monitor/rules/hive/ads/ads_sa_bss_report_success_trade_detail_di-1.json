@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_success_trade_detail_di",
+  "priority": "中",
+  "alarm_sql": "select if(a.cnt>1,1,0) as alarm_flag1,\n       a.cnt as alarm_data1\n  from \n(\nselect count(1) as cnt\nfrom (\nselect report_date,market,success_entrust_id,count(1) as cnt\n  from sahm_ads.ads_sa_bss_report_success_trade_detail_di  \n where ds = '${ds}'\n group by report_date,market,success_entrust_id\n having count(1) >1\n) t\n )a ",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据唯一性",
+      "monitor_name": "数据唯一性校验",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

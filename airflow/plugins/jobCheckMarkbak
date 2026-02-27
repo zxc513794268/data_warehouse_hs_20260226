@@ -1,0 +1,99 @@
+from builtins import str
+import dill
+import inspect
+import os
+import pickle
+import subprocess
+import sys
+import types
+from builtins import str
+from past.builtins import basestring
+from airflow.hooks.mysql_hook import MySqlHook
+from airflow.hooks.postgres_hook import PostgresHook
+from airflow.exceptions import AirflowException
+from airflow.models import BaseOperator, SkipMixin
+from airflow.utils.decorators import apply_defaults
+from airflow.utils.file import TemporaryDirectory
+from textwrap import dedent
+from airflow.exceptions import AirflowException
+from airflow.plugins_manager import AirflowPlugin
+
+class TableCheckOperator(BaseOperator):
+    """
+    """
+    template_fields = ('table','init_date')
+    ui_color = '#FFC9BC'
+
+    @apply_defaults
+    def __init__(
+            self,
+            table=None,
+            conn_id=None,
+            type_id=1,
+            dag_type='uat',
+            init_date='{{ ds }}',
+            database_type=None,
+            *args, **kwargs):
+        super(TableCheckOperator, self).__init__(*args, **kwargs)
+        self.table = table or []
+        self.conn_id = conn_id
+        self.type_id = type_id
+        self.dag_type = dag_type
+        self.database_type = database_type
+        self.init_date = init_date
+        self.hook = None
+        self.table_name ='sys_job_oper_log'
+
+    def handler_close(self, message=None):
+        if message:
+            raise AirflowException(message)
+
+    def set_hook(self):
+        self.hook = MySqlHook(mysql_conn_id=self.conn_id)
+        if self.database_type == 'mysql':
+            self.hook = MySqlHook(mysql_conn_id=self.conn_id)
+        elif self.database_type == 'postgres':
+            self.hook = PostgresHook(postgres_conn_id=self.conn_id)
+        else:
+            self.handler_close('Disallowed database types: %s' % self.database_type)
+
+    def check_mark(self,**kwargs):
+        sql=''
+        if not isinstance(self.table, tuple):
+            self.table = tuple(self.table)
+        print(self.table)
+        if self.type_id != 1:
+            self.table_name='monitor_task_oper_log'
+            sql = ''' select distinct task from  {table}  where ds='{init_date}' and   task in  ('{tablename}') '''.format(table=self.table_name,init_date=self.init_date,tablename= "','".join(self.table))
+        else:
+            sql =''' select distinct task_name from  {table}  where execution_date='{init_date}' and  task_name in ('{tablename}') and dag_type='{dag_type}' '''.format(table=self.table_name,init_date=self.init_date,tablename= "','".join(self.table),dag_type=self.dag_type)
+        print(sql)
+        hook = self.hook
+        list = []
+        with hook.get_cursor() as cur:
+            cur.execute(sql)
+            result = cur.fetchall()
+        if result:
+            for i in range(len(result)):
+                for j in range(len(result[i])):
+                    list.append(result[i][j])
+            if len(list) == len(self.table):
+                print("Check the table mark successfully")
+            else:
+                diff = [x for x in self.table if x not in list]
+                self.handler_close("Check the table mark not exist:%s"%diff)
+        else:
+            self.handler_close("Check the table mark sql error:%s"%sql)
+
+    def execute_callable(self):
+        return self.check_mark()
+
+    def execute(self, context):
+        self.set_hook()
+        return_value = self.execute_callable()
+        self.log.info("Done. Returned value was: %s", return_value)
+        return return_value
+
+class CheckMark(AirflowPlugin):
+    name = 'checkmark'
+    operators = [TableCheckOperator,]

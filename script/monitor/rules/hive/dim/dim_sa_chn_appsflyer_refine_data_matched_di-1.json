@@ -1,0 +1,27 @@
+{
+  "monitor_dag": "DWH-KSA-DIM-DATA",
+  "level": "dim",
+  "table_name": "dim_sa_chn_appsflyer_refine_data_matched_di",
+  "priority": "高",
+  "alarm_sql": "SELECT IF(t1.cnt = 0, 1, 0)   AS alarm_flag1\n     , concat('${ds}数据量为:',t1.cnt) AS alarm_data1\n\t ,IF(t1.cnt != t2.cnt, 1, 0)   AS alarm_flag2\n     , concat('${ds}匹配前数据量为:',t2.cnt,',匹配后数据量为:',t1.cnt) AS alarm_data2\nFROM (SELECT COUNT(*) AS cnt FROM sahm_dim.dim_sa_chn_appsflyer_refine_data_matched_di WHERE ds = '${ds}') t1\nleft join (SELECT COUNT(*) AS cnt FROM sahm_dim.dim_sa_chn_appsflyer_refine_data_di WHERE ds = '${ds}') t2\non 1=1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据量",
+      "monitor_name": "四要素匹配后数据量监控",
+      "alarm_rule_description": "四要素匹配后数据量监控，如果数据量等于0则告警"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据量",
+      "monitor_name": "四要素匹配后数据量监控",
+      "alarm_rule_description": "四要素匹配后数据量监控，如果匹配前后数据量不一致则告警"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

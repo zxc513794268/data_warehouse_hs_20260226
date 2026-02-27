@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_crm_cps_settlement_commission_di",
+  "priority": "高",
+  "alarm_sql": "select if(a.cnt==b.cnt,0,1) as alarm_flag1,\n       concat(\"ads表数量:\",nvl(a.cnt,0),\",dws表数量\",nvl(b.cnt,0)) as alarm_data1\n  from \n(select count(1) as cnt\n  from sahm_ads.ads_sa_crm_cps_settlement_commission_di  \n where ds = '${ds}'  and exchange_type='P'\n )a\njoin \n(\nselect count(1) as cnt\nfrom(\n    select \n    member_id, account_owner_id, asset_account_id, order_id, stock_id\n    from sahm_dws.dws_sas_trd_client_success_entrust_di\n    where ds>=(\n        select min(trade_date) as min_trade_date\n        from\n        (select trade_date from sahm_dim.dim_sa_pub_trade_date_df\n        where trade_date<= '${ds}'\n        and us_trade_status <> '0'\n        order by trade_date desc\n        limit 5\n        ) t\n    )\n    and ds<='${ds}'\n    and market=2 and status<>-99\n    and entrust_side in (1,2,3,4)\n    and holding_settle_date>=(select \n    case when max(case when ds='${ds}' then trade_date end) is not null then replace(max(trade_date),'-','') else replace(date_add(max(trade_date),1),'-','') end as latest_us_settle_date\nfrom sahm_dwd.dwd_sas_trd_money_account_balance_log_di\nwhere ds <='${ds}' and ds>=date_sub('${ds}',15)\nand transfer_biz_type = 82\nand currency = 'USD'\n    )\n    and( stock_type<>8192 or ( stock_type=8192 and FLAG_BIT & (2+4+8) = 0) )\n    group by member_id, account_owner_id, asset_account_id, order_id, stock_id\n) t1\n) b on 1=1\n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数量校验",
+      "monitor_name": "美股订单数据校验",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

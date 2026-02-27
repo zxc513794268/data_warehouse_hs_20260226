@@ -1,0 +1,240 @@
+{
+  "core": {
+    "container": {
+      "job": {
+        "reportInterval": 10000
+      },
+      "taskGroup": {
+        "channel": 5
+      },
+      "trace": {
+        "enable": "true"
+      }
+    }
+  },
+  "job": {
+    "setting": {
+      "speed": {
+        "channel": 1
+      },
+      "errorLimit": {
+        "record": 0,
+        "percentage": 0.02
+      }
+    },
+    "content": [
+      {
+        "reader": {
+          "name": "elasticsearchreader",
+          "parameter": {
+            "endpoint": "{endpoint}",
+            "accessId": "{accessId}",
+            "accessKey": "{accessKey}",
+            "index": "{index}",
+            "type": "",
+            "searchType": "dfs_query_then_fetch",
+            "headers": {
+            },
+            "scroll": "3m",
+            "search": [
+              {
+                "size": 3000,
+                "query": {
+                  "match_all": {}
+                }
+              }
+            ],
+            "table": {
+              "name": "TACHE",
+              "nameCase": "UPPERCASE",
+              "column": [
+                {
+                  "name": "@timestamp"
+                },
+                {
+                  "name": "agent"
+                },
+                {
+                  "name": "appType"
+                },
+                {
+                  "name": "clientType"
+                },
+                {
+                  "name": "dataType"
+                },
+                {
+                  "name": "depthBookTotalViewPermission"
+                },
+                {
+                  "name": "depthBookFlag"
+                },
+                {
+                  "name": "ecs"
+                },
+                {
+                  "name": "fields"
+                },
+                {
+                  "name": "hasBeforeOrAfterUs"
+                },
+                {
+                  "name": "hqSaudiBusinessUser"
+                },
+                {
+                  "name": "hqSaudiPermission"
+                },
+                {
+                  "name": "hqUsOptionPermission"
+                },
+                {
+                  "name": "hqUsPermission"
+                },
+                {
+                  "name": "imei"
+                },
+                {
+                  "name": "ip"
+                },
+                {
+                  "name": "marketType"
+                },
+                {
+                  "name": "memberId"
+                },
+                {
+                  "name": "securityCode"
+                },
+                {
+                  "name": "sid"
+                },
+                {
+                  "name": "source"
+                },
+                {
+                  "name": "type"
+                },
+                {
+                  "name": "version"
+                },
+                {
+                  "name": "visiTTime"
+                }
+              ]
+            }
+          }
+        },
+        "writer": {
+          "name": "hdfswriter",
+          "parameter": {
+            "defaultFS": "{defaultFS}",
+            "fileType": "orc",
+            "path": "{hdfs_path}",
+            "fileName": "{hdfs_file_name}",
+            "column": [
+              {
+                "name": "@timestamp",
+                "type": "string"
+              },
+              {
+                "name": "agent",
+                "type": "string"
+              },
+              {
+                "name": "appType",
+                "type": "string"
+              },
+              {
+                "name": "clientType",
+                "type": "string"
+              },
+              {
+                "name": "dataType",
+                "type": "string"
+              },
+              {
+                "name": "depthBookTotalViewPermission",
+                "type": "string"
+              },
+              {
+                "name": "depthBookFlag",
+                "type": "string"
+              },
+              {
+                "name": "ecs",
+                "type": "string"
+              },
+              {
+                "name": "fields",
+                "type": "string"
+              },
+              {
+                "name": "hasBeforeOrAfterUs",
+                "type": "string"
+              },
+              {
+                "name": "hqSaudiBusinessUser",
+                "type": "string"
+              },
+              {
+                "name": "hqSaudiPermission",
+                "type": "string"
+              },
+              {
+                "name": "hqUsOptionPermission",
+                "type": "string"
+              },
+              {
+                "name": "hqUsPermission",
+                "type": "string"
+              },
+              {
+                "name": "imei",
+                "type": "string"
+              },
+              {
+                "name": "ip",
+                "type": "string"
+              },
+              {
+                "name": "marketType",
+                "type": "string"
+              },
+              {
+                "name": "memberId",
+                "type": "string"
+              },
+              {
+                "name": "securityCode",
+                "type": "string"
+              },
+              {
+                "name": "sid",
+                "type": "string"
+              },
+              {
+                "name": "source",
+                "type": "string"
+              },
+              {
+                "name": "type",
+                "type": "string"
+              },
+              {
+                "name": "version",
+                "type": "string"
+              },
+              {
+                "name": "visiTTime",
+                "type": "string"
+              }
+            ],
+            "writeMode": "truncate",
+            "fieldDelimiter": "\t",
+            "compress": "NONE"
+          }
+        }
+      }
+    ]
+  }
+}

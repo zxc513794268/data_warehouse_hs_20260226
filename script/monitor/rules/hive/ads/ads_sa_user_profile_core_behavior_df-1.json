@@ -1,0 +1,29 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-USER-PROFILE",
+  "level": "ads",
+  "table_name": "ads_sa_user_profile_core_behavior_df",
+  "priority": "中",
+  "alarm_sql": "select if(cnt != member_cnt, 1, 0)                                   as alarm_flag1\n     ,concat('member_id不唯一，总数据量：', cnt, '，member_id去重后数据量：', member_cnt) as alarm_data1\n     , if(cnt = 0, 1, 0)                                              as alarm_flag2\n     , concat('数据量为0异常，cnt：', cnt)                              as alarm_data2\nfrom (select count(*)                   cnt\n           , count(distinct member_id) member_cnt\n      from sahm_ads.ads_sa_user_profile_core_behavior_df\n      where ds='${ds}'\n    ) t1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "唯一性",
+      "monitor_name": "用户画像核心行为唯一性校验",
+      "alarm_rule_description": "member_id唯一"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据量",
+      "monitor_name": "用户画像核心行为数据量不为0校验",
+      "alarm_rule_description": "ads表数据量不为0"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "用户画像",
+  "feishu_on_normal": 0,
+  "is_break": 0,
+  "style_confs": "[{ \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] }]"
+}

@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_mutual_fund_investing_di",
+  "priority": "高",
+  "alarm_sql": "SELECT IF(cnt = 0 OR contract_type_cnt <> 0 OR margin_status_cnt <> 0, 1, 0) AS alarm_flag\n     , CONCAT_WS(';\\n', CONCAT('总数据量:', cnt),\n                 CONCAT('contract_type字段为null数据量:', contract_type_cnt),\n                 CONCAT('margin_status为null数据量:', margin_status_cnt)\n       )                                                                     AS alarm_msg\nFROM (\n         SELECT COUNT(1)                        AS cnt\n              , COUNT_IF(contract_type IS NULL) AS contract_type_cnt\n              , COUNT_IF(margin_status IS NULL) AS margin_status_cnt\n         FROM sahm_ads.ads_sa_bss_report_mutual_fund_investing_di\n         WHERE ds = '${ds}'\n     );",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_msg",
+      "monitor_type": "字段非空非null校验",
+      "monitor_name": "字段非空非null校验",
+      "alarm_rule_description": "字段非空非null校验失败，请注意！"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch"
+}

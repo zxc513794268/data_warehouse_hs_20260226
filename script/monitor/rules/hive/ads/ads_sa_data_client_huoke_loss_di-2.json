@@ -1,0 +1,28 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-DATA",
+  "level": "ads",
+  "table_name": "ads_sa_data_client_huoke_loss_di",
+  "priority": "中",
+  "alarm_sql": "select if(t1.day_loss_cnt != t2.chrun_asset_out_pnum, 1, 0)                                                                                        as alarm_flag1\n     , concat('每日流失人数与邮件不一致，播报：', t1.day_loss_cnt, '，邮件：', t2.chrun_asset_out_pnum) as alarm_data1\n\t ,if(t1.month_loss_cnt != t3.chrun_asset_out_pnum, 1, 0)                                                                                        as alarm_flag2\n     , concat('每月流失人数与邮件不一致，播报：', t1.month_loss_cnt, '，邮件：', t3.chrun_asset_out_pnum) as alarm_data2\nfrom (select ds, day_loss_cnt,month_loss_cnt from sahm_ads.ads_sa_data_client_huoke_loss_di where ds = '${ds}') t1\nleft join (select ds,chrun_asset_out_pnum from sahm_ads.ads_sa_email_business_situation_data_di where ds = '${ds}') t2\non t1.ds = t2.ds\nleft join (select ds,chrun_asset_out_pnum from sahm_ads.ads_sa_email_business_situation_data_mi where ds = substr('${ds}',1,7)) t3\non substr(t1.ds,1,7) = t3.ds",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "准确性",
+      "monitor_name": "流失数据准确性校验",
+      "alarm_rule_description": "流失数据准确"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "准确性",
+      "monitor_name": "流失数据准确性校验",
+      "alarm_rule_description": "流失数据准确"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "feishu_on_normal": 0,
+  "is_break": 0,
+  "style_confs": "[{ \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] }]"
+}

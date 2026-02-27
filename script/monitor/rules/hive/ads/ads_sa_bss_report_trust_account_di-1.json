@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_trust_account_di",
+  "priority": "高",
+  "alarm_sql": "select if(a.cnt>0,1,0) as alarm_flag1,\n       a.cnt as alarm_data1\n  from \n(\n    select \n        count(case when coalesce(account_type,'')='' or  coalesce(client_type,0)=0 then 1 end) as cnt \n    from sahm_ads.ads_sa_bss_report_trust_account_di\n    where ds = '${ds}'\n) a",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "非空非零校验",
+      "monitor_name": "账户类型&用户类型校验",
+      "alarm_rule_description": "账户类型&用户类型不能为空为零"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "style_confs": "[{ \"group\": \"group_tar\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"]}]",
+  "timely": "batch"
+}

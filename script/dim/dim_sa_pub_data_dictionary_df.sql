@@ -1,0 +1,145 @@
+INSERT INTO TABLE sahm_dim.dim_sa_pub_data_dictionary_df
+VALUES ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '0'
+       , 'NOSETUP'
+       , '未定义'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '1'
+       , 'HKEX'
+       , '港交所'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '2'
+       , 'PHILLIP'
+       , '辉立暗盘'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '3'
+       , 'SSE'
+       , '上海交易所(中华通,港交所中转)'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '4'
+       , 'SZSE'
+       , '深圳交易所(中华通,港交所中转)'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '5'
+       , 'IB'
+       , '盈透证券'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '6'
+       , 'VT'
+       , 'VT'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '7'
+       , 'LEK'
+       , 'LEK'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '8'
+       , 'ZV'
+       , '尊嘉证券'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '9'
+       , 'DMA'
+       , '与BSS互斥的DMA交易通道'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '10'
+       , 'BOOM'
+       , 'BOOM'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '11'
+       , 'VOLANT'
+       , 'VOLANT'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+     , ( 'BSS'
+       , 'TradePlatformConstant'
+       , 'trade_platform'
+       , '报盘线路'
+       , 'BROKER'
+       , 'BRANCH_DETAIL_MOVE_LOG'
+       , '12'
+       , 'TDWUL'
+       , 'TDWUL'
+       , CURRENT_TIMESTAMP()
+       , CURRENT_TIMESTAMP())
+;

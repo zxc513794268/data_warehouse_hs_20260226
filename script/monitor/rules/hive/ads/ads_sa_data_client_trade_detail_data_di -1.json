@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-DATA",
+  "level": "ads",
+  "table_name": "ads_sa_data_client_trade_detail_data_di ",
+  "priority": "中",
+  "alarm_sql": "select if(a.cnt>0,1,0) as alarm_flag1,\n       concat(\"委托方式dim表维护值不全,异常数量为:\",nvl(a.cnt,0)) as alarm_data1\nfrom (\nSELECT  count(case when t2.enume_field_value_en is not null then 1 end) AS cnt\nFROM (\nselect \n*\nfrom sahm_ads.ads_sa_data_client_trade_detail_data_di\n where ds ='${ds}'\n) t\nleft join\n(\n    SELECT distinct\n        enume_field_value\n        ,enume_field_value_en\n    FROM sahm_dim.dim_sa_pub_data_dictionary_df\n    where module_source='BSS'\n    and enume_field='EntrustWayConstant'\n    and table_field='entrust_way'\n) t2\non t.entrust_way=t2.enume_field_value\n) a",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "空值",
+      "monitor_name": "字段ENTRUST_WAY字典表配置校验",
+      "alarm_rule_description": "ENTRUST_WAY字典表缺少配置项"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch"
+}

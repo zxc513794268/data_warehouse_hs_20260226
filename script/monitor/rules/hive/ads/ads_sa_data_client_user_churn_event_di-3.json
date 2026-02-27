@@ -1,0 +1,19 @@
+{
+    "monitor_dag": "DWH-KSA-ADS-DATA",
+    "level": "ads",
+    "table_name": "ads_sa_data_client_user_churn_event_di",
+    "priority": "高",
+    "alarm_sql": "select if(COUNT(1)>0 ,1,0) as alarm_flag \n        ,'is_first_time 超过一次'    as alarm_data\nfrom \n(\n  select member_id\n  from (\n    select \n          member_id\n          ,sum(if(is_first_time_day_churn=1,1,0)) as is_first_time_day_churn_count\n          ,sum(if(is_first_time_week_churn=1 and is_end_date_of_this_week=1,1,0)) as is_first_time_week_churn_count\n          ,sum(if(is_first_time_month_churn=1 and is_end_date_of_this_month=1,1,0)) as is_first_time_month_churn_count\n          ,sum(if(is_first_time_us_trade_inactive=1,1,0)) as is_first_time_us_trade_inactive_count\n          ,sum(if(is_first_time_sa_trade_inactive=1,1,0)) as is_first_time_sa_trade_inactive_count\n          ,sum(if(is_first_time_all_trade_inactive=1,1,0)) as is_first_time_all_trade_inactive_count\n          ,sum(if(is_first_time_us_trade_churn=1,1,0)) as is_first_time_us_trade_churn_count\n          ,sum(if(is_first_time_sa_trade_churn=1,1,0)) as is_first_time_sa_trade_churn_count\n          ,sum(if(is_first_time_all_trade_churn=1,1,0)) as is_first_time_all_trade_churn_count\n    from sahm_ads.ads_sa_data_client_user_churn_event_di\n    group by member_id\n  )a\n  where is_first_time_day_churn_count>1\n  or is_first_time_week_churn_count>1\n  or is_first_time_month_churn_count>1\n  or is_first_time_us_trade_inactive_count>1\n  or is_first_time_sa_trade_inactive_count>1\n  or is_first_time_all_trade_inactive_count>1\n  or is_first_time_us_trade_churn_count>1\n  or is_first_time_sa_trade_churn_count>1\n  or is_first_time_all_trade_churn_count>1\n)",
+    "schedule_frequency": "DAY",
+    "rules_desc": [
+        {
+            "alarm_flag_col": "alarm_flag",
+            "alarm_data_col": "alarm_data",
+            "monitor_type": "数据比对",
+            "monitor_name": "每个用户首次只有一个监控",
+            "alarm_rule_description": "每个用户首次只有一个监控"
+        }
+    ],
+    "alarm_recipients": "richard.liu",
+    "timely": "batch"
+}

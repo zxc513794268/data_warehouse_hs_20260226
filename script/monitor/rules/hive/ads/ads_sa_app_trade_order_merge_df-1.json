@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-CRM",
+  "level": "ads",
+  "table_name": "ads_sa_app_trade_order_merge_df",
+  "priority": "高",
+  "alarm_sql": "SELECT IF(COUNT(1) > 0, 1, 0)                       AS alarm_flag\n     , CONCAT('表数据重复，重复数据量为:', COUNT(1)) AS alarm_msg\nFROM (\n         SELECT unique_idx\n         FROM sahm_ads.ads_sa_app_trade_order_merge_df\n         WHERE cond_order_id NOT IN (1059924, 1373953)\n         GROUP BY 1\n         HAVING COUNT(1) > 1\n     );",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_msg",
+      "monitor_type": "数据唯一性",
+      "monitor_name": "数据唯一性校验",
+      "alarm_rule_description": "unique_idx应具有唯一性，请注意!"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch"
+}

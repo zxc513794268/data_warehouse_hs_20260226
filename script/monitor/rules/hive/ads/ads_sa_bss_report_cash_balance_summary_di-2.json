@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_cash_balance_summary_di",
+  "priority": "高",
+  "alarm_sql": "select if(t.s_cnt==t.t_cnt,0,1) as alarm_flag1, \n       t.s_cnt-t.t_cnt as alarm_data1\n from \n(select t1.cnt as s_cnt,\n       t2.cnt as t_cnt\n  from \n(select count(1) as cnt\nfrom sahm_ads.ads_sa_bss_report_cash_balance_summary_di\nwhere ds =  '${ds}'\n)t1 \njoin \n(select count(1) as cnt\n from sahm_dwd.dwd_sas_ast_asset_money_balance_pat_di\nwhere ds =  '${ds}'  \n)t2 on 1=1\n)t;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验",
+      "alarm_rule_description": "将ads的与dwd的表的数据量进行对比"
+    }
+  ],
+  "alarm_recipients": "jacci",
+  "timely": "batch"
+}

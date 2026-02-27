@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-USER-PROFILE",
+  "level": "ads",
+  "db_type":"starrocks",
+  "table_name": "view_ads_sa_user_profile_marketing_attribute_rt",
+  "priority": "高",
+  "alarm_sql": "SELECT IF(COUNT(1) > 0, 1, 0) AS alarm_flag\n     , '唯一校验失败，请检查！' AS alarm_msg\nFROM (\n         SELECT member_id\n         FROM sahm_ads.view_ads_sa_user_profile_marketing_attribute_rt\n         GROUP BY member_id\n         HAVING COUNT(1) > 1\n     ) t;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_msg",
+      "monitor_type": "唯一性校验",
+      "monitor_name": "用户标签营销表唯一性校验",
+      "alarm_rule_description": "用户标签营销表唯一校验失败，请注意！"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch"
+}

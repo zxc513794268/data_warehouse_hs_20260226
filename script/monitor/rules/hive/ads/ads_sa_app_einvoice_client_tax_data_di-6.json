@@ -1,0 +1,23 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_app_einvoice_client_tax_data_di",
+  "priority": "中",
+  "alarm_sql": "with t_rate as (SELECT currency\n           , target_currency\n           , calculate_method\n           , rate_ori\n           , markup\n           , exchange_rate\n           , begin_time\n           , end_time\n           , start_date\n           , end_date\n           , balance_log_date\n      FROM (SELECT currency\n                 , target_currency\n                 , calculate_method\n                 , rate_ori\n                 , markup\n                 , exchange_rate\n                 , begin_time\n                 , end_time\n                 , start_date\n                 , end_date\n                 , DATE_ADD(start_date, i) AS balance_log_date\n            FROM (SELECT currency\n                       , target_currency\n                       , calculate_method\n                       , rate                      AS rate_ori\n                       , markup\n                       , (rate + markup)           AS exchange_rate\n                       , begin_time\n                       , end_time\n                       , SUBSTR(begin_time, 1, 10) AS start_date\n                       , DATE_SUB(end_time, 1)     AS end_date -- 生失效时间是收尾相连的，所以取含头不含尾,结束日期减一\n                  FROM sahm_dwd.dwd_sas_pub_money_exchange_rate_df\n                  WHERE\n                      target_currency = 'SAR'\n                    AND calculate_method = 0\n                    AND type = 4) base\n                     LATERAL VIEW POSEXPLODE(SPLIT(REPEAT(',', DATEDIFF(base.end_date, base.start_date)),\n                                                   ',')) idxs AS i, x) t\n      WHERE balance_log_date='${ds}')\nselect if(diff > 0.05, 1, 0) as alarm_flag1\n, concat('价格*15%计算出vat费用跟业务表vat最大差异:', diff) as alarm_data1\nfrom\n(select max(abs(round(nvl(t1.vat*rt.exchange_rate,0),2)-nvl(t2.saudi_unit_price_sum_total_vat,0))) as diff\n from\n     (SELECT CONCAT('1-', sequence_no)                                                           AS invoice_id\n           ,money_type\n           , (CASE WHEN exchange_type = 'SA' THEN farex WHEN exchange_type = 'P' THEN fare9 END) AS vat\n      FROM sahm_dws.dws_sas_trd_client_trade_success_detail_di\n      WHERE ds = '${ds}'\n        AND status != 7\n      union all\n      SELECT CONCAT(transfer_biz_type, '-', id)                                                                           AS invoice_id\n           ,money_type\n           , IF((transfer_biz_type = '522' AND other_biz_code = '0604005')\n                    OR (transfer_biz_type = '524' AND other_biz_code = '0605005') OR\n                transfer_biz_type IN ('559', '553', '557', '561', '571', '573'), -ABS(occur_balance),\n                ABS(occur_balance))                                                                                       AS vat --增值税\n      FROM sahm_dws.dws_sas_trd_client_fund_jour_di\n      WHERE ds = '${ds}'\n        AND status != 7\n        AND transfer_biz_type IN\n            ('502', '511', '513', '515', '521', '522', '523', '524', '526', '559', '538', '551', '553', '555', '557', '561',\n             '567', '569',\n             '571', '573', '105','576'))t1\n         left join (SELECT balance_log_date\n                         , currency\n                         , exchange_rate\n                    FROM t_rate\n                    UNION ALL\n                    SELECT balance_log_date\n                         , 'SAR' AS currency\n                         , 1.0   AS exchange_rate\n                    FROM t_rate) rt\n                   on t1.money_type = rt.currency\n         full join (select * from sahm_ads.ads_sa_app_einvoice_client_tax_data_di where ds='${ds}')t2\n                   on t1.invoice_id = t2.invoice_id)t;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "准确性",
+      "monitor_name": "发票vat跟dwd比对",
+      "alarm_rule_description": "发票vat跟dwd比对"
+    }
+  ],
+  "alarm_recipients": "lin.geng",
+  "data_type": "发票",
+  "feishu_on_normal": 1,
+  "is_break": 1,
+  "style_confs": "[ { \"group\": \"group_invoice_settlement\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] },  { \"group\": \"group_invoice\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_invoice\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

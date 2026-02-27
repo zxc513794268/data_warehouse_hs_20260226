@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_pty_account_base_info_di",
+  "priority": "高",
+  "alarm_sql": "SELECT `if`(total_cnt = 0\n                OR money_account_type_cnt > 0\n                OR money_account_category_cnt > 0\n                OR account_product_cnt > 0\n                OR open_date_cnt > 0\n                OR account_product_comp > 0\n    , 1, 0) AS alarm_flag\n     , CONCAT_WS(';\\n',\n                 CONCAT('total_cnt为0!'),\n                 CONCAT('money_account_type为空数据量:', money_account_type_cnt),\n                 CONCAT('money_account_category为空数据量:', money_account_category_cnt),\n                 CONCAT('account_product为空数据量:', account_product_cnt),\n                 CONCAT('open_date为空数据量:', open_date_cnt),\n                 CONCAT('account_product与money_account_category类型不一致数据量:', account_product_comp)\n       )    AS alarm_msg\nFROM (\n         SELECT COUNT(1)                                 AS total_cnt\n              , count_if(money_account_type IS NULL)     AS money_account_type_cnt\n              , count_if(money_account_category IS NULL) AS money_account_category_cnt\n              , count_if(account_product IS NULL)        AS account_product_cnt\n              , count_if(open_date IS NULL)              AS open_date_cnt\n              , count_if(account_product IN ('SA-MARGIN-FM', 'SA-MARGIN-MU', 'SA-CASH') AND\n                         money_account_category <> 3)    AS account_product_comp\n         FROM sahm_dws.dws_sas_pty_account_base_info_di\n         WHERE ds = '${ds}'\n     );",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_msg",
+      "monitor_type": "数据量校验",
+      "monitor_name": "数据量不为0校验",
+      "alarm_rule_description": "不符合条件的数据量非0，请注意!"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

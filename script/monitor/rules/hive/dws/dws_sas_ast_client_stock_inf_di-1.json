@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_ast_client_stock_inf_di",
+  "priority": "高",
+  "alarm_sql": "SELECT  if(t1.s_cnt = t2.t_cnt,0,1) AS alarm_flag1\n       ,t1.s_cnt-t2.t_cnt           AS alarm_data1\nFROM\n(\n\tSELECT  COUNT(1) AS s_cnt\n\tFROM sahm_dws.dws_sas_ast_client_stock_inf_di\n\tWHERE ds = '${ds}'\n\tAND exchange_type = 'P' \n)t1\nJOIN\n(\n\tSELECT  COUNT(1) AS t_cnt\n\tFROM sahm_dwd.dwd_sas_ast_us_security_holding_pat_di\n\tWHERE (coalesce(current_share, 0) <> 0 or coalesce(holding_balance_share, 0) <> 0)\n\tAND ds = '${current_balance_log_date}' \n)t2\nON 1 = 1;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "美股持仓跨层级数据比对",
+      "alarm_rule_description": "将dws的与dwd的表的数据量进行对比"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

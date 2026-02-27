@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_trd_client_success_entrust_di",
+  "priority": "高",
+  "alarm_sql": "select if(nvl(t1.s_cnt,0)==0,0,1) as alarm_flag1, \n       t1.s_cnt as alarm_data1\n  from \n(select sum(case when trade_date=balance_log_date then 1 else 0 end) as s_cnt\nfrom sahm_dws.dws_sas_trd_client_success_entrust_di\nwhere ds =  '${ds}' and exchange_type='P'\n)t1 \n\n;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "美股数据交易日与营业日比对",
+      "alarm_rule_description": "美股数据交易日与营业日比对,当出现为同一天时告警，非正常清算数据"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

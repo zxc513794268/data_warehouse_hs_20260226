@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_statement_client_stockmovement_qi",
+  "priority": "高",
+  "alarm_sql": "select if((t.cnt01+t.cnt02)==0,0,1) as alarm_flag1,\n       concat(\"items描述为空数量:\",t.cnt01,\"items_sa描述为空数量:\",t.cnt02) as alarm_data1\n \nfrom\n(\n    SELECT\n    COUNT(case when coalesce(items,'')='' then 1 end) as cnt01\n    ,COUNT(case when coalesce(items_sa,'')='' then 1 end) as cnt02\n    from sahm_ads.ads_sa_statement_client_stockmovement_qi \n    where ds = '${ds}'\n    and item_type=1\n) t \n ;",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "证券变动:items描述为空监控",
+      "alarm_rule_description": "items描述为空"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

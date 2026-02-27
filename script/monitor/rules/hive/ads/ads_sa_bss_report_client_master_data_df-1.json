@@ -1,0 +1,19 @@
+{
+  "monitor_dag": "DWH-KSA-ADS-REPORT",
+  "level": "ads",
+  "table_name": "ads_sa_bss_report_client_master_data_df",
+  "priority": "高",
+  "alarm_sql": "SELECT `if`(total_cnt = 0\n                OR client_id_null_cnt <> 0\n                OR fund_account_null_cnt <> 0\n    , 1, 0) AS alarm_flag\n     , CONCAT_WS(';\\n',\n                 CONCAT('总数据量:', total_cnt),\n                 CONCAT('client_id为0数据量:', client_id_null_cnt),\n                 CONCAT('fund_account为0数据量:', fund_account_null_cnt)\n       )    AS alarm_data\nFROM (\n         SELECT COUNT(1)                       AS total_cnt\n              , COUNT_IF(client_id IS NULL)    AS client_id_null_cnt\n              , COUNT_IF(fund_account IS NULL) AS fund_account_null_cnt\n         FROM sahm_ads.ads_sa_bss_report_client_master_data_df\n     );",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "非空非零校验",
+      "monitor_name": "字段非空非零校验",
+      "alarm_rule_description": "字段非空非零数据量检测！"
+    }
+  ],
+  "alarm_recipients": "junpeng",
+  "timely": "batch"
+}

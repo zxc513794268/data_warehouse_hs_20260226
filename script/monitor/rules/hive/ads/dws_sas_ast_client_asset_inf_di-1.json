@@ -1,0 +1,19 @@
+{
+    "monitor_dag": "DWH-KSA-DWS-DATA",
+    "level": "dws",
+    "table_name": "dws_sas_ast_client_asset_inf_di",
+    "priority": "高",
+    "alarm_sql": "select  IF(COUNT(1) =0, 0, 1) AS alarm_flag1,COUNT(1) as alarm_data1  from (select  init_date as ds,money_type,sum(stock_balance) as stock_balance,sum(fund_balance) as fund_balance,sum(current_net_balance) as current_net_balance from sahm_dws.dws_sas_ast_client_asset_inf_di where 1=1 and ds ='${ds}'group by init_date,money_type )oa left join (select ds,money_type,sum(current_balance) as balance from sahm_dws.dws_sas_ast_client_fund_inf_di where ds = '${ds}'group by  ds,money_type )ob on oa.ds = ob.ds and oa.money_type = ob.money_type left join (select ds,money_type,sum(market_value) as balance from sahm_dws.dws_sas_ast_client_stock_inf_di where  ds = '${ds}'group by ds,money_type )oc on oa.ds = oc.ds and oa.money_type = oc.money_type where (oa.fund_balance <> ob.balance or oa.stock_balance <> oc.balance) ;",
+    "schedule_frequency": "DAY",
+    "rules_desc": [
+        {
+            "alarm_flag_col": "alarm_flag1",
+            "alarm_data_col": "alarm_data1",
+            "monitor_type": "数据比对",
+            "monitor_name": "异常数据量监控",
+            "alarm_rule_description": "将dws客户资产得数据和持仓与资金核心表数据比对"
+        }
+    ],
+    "alarm_recipients": "jacci",
+    "timely": "batch"
+}

@@ -1,0 +1,36 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_trade_all_qi",
+  "priority": "高",
+  "alarm_sql": "select if(nvl(t1.cnt,0)==nvl(t2.cnt,0),0,1) as alarm_flag1, \n       concat(\"ads表交易用户数量:\",nvl(t1.cnt,0),\",dwd表交易用户数量:\",nvl(t2.cnt,0),\",交易用户数量差:\",nvl(t1.cnt,0)-nvl(t2.cnt,0)) as alarm_data1,\n       if(nvl(t1.total_balance,0)==nvl(t2.total_balance,0),0,1) as alarm_flag2,\n       concat(\"ads表交易金额:\",nvl(t1.total_balance,0),\",dwd表交易金额:\",nvl(t2.total_balance,0),\",交易金额差:\",nvl(t1.total_balance,0)-nvl(t2.total_balance,0)) as alarm_data2,\n       if(nvl(t1.settle_balance,0)==nvl(t2.settle_balance,0),0,1) as alarm_flag3, \n       concat(\"ads表交收金额:\",nvl(t1.settle_balance,0),\",dwd表交收金额:\",nvl(t2.settle_balance,0),\",交收金额差:\",nvl(t1.settle_balance,0)-nvl(t2.settle_balance,0)) as alarm_data3 \n from\n(\n select count(1) as cnt,nvl(sum(balance),0) as total_balance,nvl(sum(settle_balance),0) as settle_balance\n from sahm_ads.ads_sa_settlement_trade_all_qi\n where ds =  '${ds}'  and data_type=1 and item_type=1\n)t1 \njoin \n(\nselect count(1) as cnt,nvl(sum(balance),0) as total_balance,nvl(sum(clear_balance),0) as settle_balance\n from \n   (\n    select exchange_type, gloss_amount as balance,settle_amount as clear_balance\n           ,trade_date\n           ,FROM_UNIXTIME(UNIX_TIMESTAMP(cast (money_settle_date as string), 'yyyyMMdd'), 'yyyy-MM-dd')     AS date_back_fund\n           ,FROM_UNIXTIME(UNIX_TIMESTAMP(cast (holding_settle_date as string), 'yyyyMMdd'), 'yyyy-MM-dd')   AS date_back_stk\n           ,ds\n    from sahm_dwd.dwd_sas_trd_trade_view_for_app_di\n    where ds>=trunc('${ds}','QUARTER') and ds<='${ds}' and status in (1,5)\n    ) a\n)t2 on 1=1\n;",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验证券交易摘要:交易条数",
+      "alarm_rule_description": "交易摘要：将ads的与dws的表的数据量进行对比"
+    },
+    {
+      "alarm_flag_col": "alarm_flag2",
+      "alarm_data_col": "alarm_data2",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验证券交易摘要:总交易金额",
+      "alarm_rule_description": "交易摘要：将ads的与dws的表的总交易额进行对比"
+    },
+    {
+      "alarm_flag_col": "alarm_flag3",
+      "alarm_data_col": "alarm_data3",
+      "monitor_type": "数据比对",
+      "monitor_name": "跨表比对校验证券交易摘要:总交收金额",
+      "alarm_rule_description": "交易摘要：将ads的与dws的表的总交收额进行对比"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

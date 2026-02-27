@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_account_property_finance_qi",
+  "priority": "中",
+  "alarm_sql": "select \nif(tt.cnt=0,0,1) as alarm_flag7, \n     concat('财务概览汇总转后结余与资金流水不一致的用户数量:',tt.cnt) as alarm_data7\n\nfrom (\nselect \ncount(case when coalesce(t.cashmovement_total_person,0)<>coalesce(t1.cashmovement_total_person,0) then 1 end) as cnt\nfrom \n(\nSELECT client_id,max(cashmovement_total_person) as cashmovement_total_person\nFROM sahm_ads.ads_sa_settlement_account_property_finance_qi \nwhere ds='${ds}'\ngroup by client_id\n) t \nleft join \n(\n        SELECT\n            icq.account_owner_id\n            ,sum(round(icq.local_cash_balance,2)) as cashmovement_total_person\n        \n        FROM\n        (\n            select\n                account_owner_id\n                ,local_cash_balance\n                ,row_number() over(partition by account_owner_id,capital_account,money_type order by money_type desc,capital_account desc,init_date desc,settle_date desc,reference desc) as rn\n            from sahm_ads.ads_sa_statement_client_cashmovement_qi\n            where  ds='${ds}'\n        ) icq\n        where icq.rn=1\n        GROUP BY  icq.account_owner_id\n) t1\non t.client_id=t1.account_owner_id\n) tt",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag7",
+      "alarm_data_col": "alarm_data7",
+      "monitor_type": "数据比对",
+      "monitor_name": "财务概览:资金流水转后结余汇总监控",
+      "alarm_rule_description": ""
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

@@ -1,0 +1,22 @@
+{
+  "monitor_dag": "DWH-KSA-STATEMENT-MONTH",
+  "level": "ads",
+  "table_name": "ads_sa_settlement_portfolio_overview_qi",
+  "priority": "中",
+  "alarm_sql": "select if(t1.cnt=0,0,1) as alarm_flag, \n       concat(\"缺少阿语翻译关键词数量：\",t1.cnt) as alarm_data\nfrom\n(\n \tselect count(case when coalesce(script_type_sa,'')='' then 1 end)  as cnt\n \tfrom sahm_ads.ads_sa_settlement_portfolio_overview_qi\n \twhere ds =  '${ds}' \n) t1 \n;",
+  "schedule_frequency": "QUARTER",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag",
+      "alarm_data_col": "alarm_data",
+      "monitor_type": "数据质量监控",
+      "monitor_name": "资产汇总概览:文本翻译监控",
+      "alarm_rule_description": "缺少关键阿语翻译告警"
+    }
+  ],
+  "alarm_recipients": "Byron",
+  "data_type": "季结单",
+  "feishu_on_normal": 1,
+  "style_confs": "[{ \"group\": \"group_settlement_day\", \"alarm_type\": \"normal\", \"styles\": [\"simple\"] }, { \"group\": \"group_settlement_day\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\"] }, { \"group\": \"group_common\", \"alarm_type\": \"alarm\", \"styles\": [\"simple\",\"detail\"] } ]",
+  "timely": "batch"
+}

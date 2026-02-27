@@ -1,0 +1,20 @@
+{
+  "monitor_dag": "DWH-KSA-DWS-DATA",
+  "level": "dws",
+  "table_name": "dws_sas_trd_client_fund_jour_di",
+  "priority": "高",
+  "alarm_sql": "select IF(COUNT(1) =0, 0, 1) AS alarm_flag1,COUNT(1) as alarm_data1\nfrom\n    (select ds,account_owner_id,fund_account,money_type,bef_money_holding_balance,money_holding_balance,sum(occur_balance) as occur_balance\n     from sahm_dws.dws_sas_trd_client_fund_jour_di\n     where ds =  '${ds}'\n       and transfer_biz_type not in (5,6,23,24,44,45,122,601,26,27,28,602,603,194,195,503,504,211,212,206,207,208,209,527,528,100,101,102,564,565,531,532,539,540,574,579,580,582,583,585,586,588,589,592,593)\n     group by ds,account_owner_id,fund_account,money_type,bef_money_holding_balance,money_holding_balance\n    )w\nwhere w.money_holding_balance - w.bef_money_holding_balance  - w.occur_balance <>0;",
+  "schedule_frequency": "DAY",
+  "rules_desc": [
+    {
+      "alarm_flag_col": "alarm_flag1",
+      "alarm_data_col": "alarm_data1",
+      "monitor_type": "数据比对",
+      "monitor_name": "昨日已交收金额与流水变动监控告警",
+      "alarm_rule_description": "昨日已交收金额与流水变动监控告警"
+    }
+  ],
+  "alarm_recipients": "jacci",
+  "timely": "batch",
+  "style_confs": "[ { \"group\": \"group_dwd_dim_dws\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] }, { \"group\": \"group_edi\", \"alarm_type\": \"alarm\", \"styles\": [\"detail\"] } ]"
+}

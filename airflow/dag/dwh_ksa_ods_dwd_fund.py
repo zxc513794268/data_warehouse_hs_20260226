@@ -1,0 +1,95 @@
+from airflow import DAG
+from datetime import datetime, timedelta
+from airflow.operators.bash_operator import BashOperator
+from airflow.models import Variable
+from airflow.operators.dummy_operator import DummyOperator
+from airflow.sensors.external_task_sensor import ExternalTaskMarker, ExternalTaskSensor
+import os
+from utils.callback import success_callback
+
+# 需修改变量-start
+sqoop_script_dir = Variable.get("sqoop_script")
+dwd_script_dir = Variable.get("dwd_script")
+sync_type = Variable.get("sync_type")
+
+os.environ['airflow_home'] = Variable.get("airflow_home")
+curr_env = Variable.get("curr_env")  # 当前环境
+# 需修改变量-end
+
+default_args = {
+    'owner': 'airflow',
+    'depends_on_past': True,
+    'start_date': datetime(2020, 1, 1),
+    'retries': 5,
+    'priority_weight': 6,
+    'retry_delay': timedelta(minutes=3),
+    'ding_on_retry': False,
+    'ding_on_failure': True,
+    'ding': ['13670292643'],
+    #    'timezone': 'Asia/Riyadh' , # 设置时区为沙特时区
+}
+dag = DAG(
+    'DWH-KSA-ODS-DWD-FUND',
+    default_args=default_args,
+    schedule_interval="05 00 * * *",
+    concurrency=16,
+)
+
+fund_settle_check = ExternalTaskSensor(
+    task_id='fund_settle_check',
+    external_dag_id='DWH-KSA-SETTLE-BIT',
+    external_task_id='checkFundSettle',
+    execution_delta=timedelta(minutes=3),
+    timeout=600,
+    allowed_states=['success', 'skipped'],
+    mode='reschedule',
+    retries=150,
+    check_existence=True,
+    dag=dag
+)
+
+start = DummyOperator(
+    task_id='start',
+    dag=dag
+)
+
+end = DummyOperator(
+    task_id='end',
+    dag=dag
+)
+
+conf_check = {
+    'ods_ksa_ows_fund_calendar_df': {'table': 'dwd_sas_pub_fund_calendar_df', 'weight': '5'}
+              # ==============================INSERT-FLAG==============================#
+    , 'ods_ksa_ows_statement_holding_info_di': {'table': 'dwd_sas_trd_statement_holding_info_di', 'weight': '10'}
+    , 'ods_ksa_ows_statement_shares_info_di': {'table': 'dwd_sas_trd_statement_shares_info_di', 'weight': '10'}
+    , 'ods_ksa_ows_statement_base_info_di': {'table': 'dwd_sas_trd_statement_base_info_di', 'weight': '10'}
+    , 'ods_ksa_ows_statement_trade_info_di': {'table': 'dwd_sas_trd_statement_trade_info_di', 'weight': '10'}
+
+}
+
+for first_table in conf_check.keys():
+    second_table = conf_check.get(first_table)['table']
+    priority_weight = conf_check.get(first_table)['weight']
+
+    first_task = BashOperator(
+        task_id=first_table,
+        dag=dag,
+        priority_weight=int(priority_weight),
+        execution_timeout=timedelta(seconds=3000),
+        on_success_callback=success_callback,
+        bash_command=f"sh {sqoop_script_dir}/{first_table}.sh" + " {{ ds }} " + f" {curr_env} {sync_type}"
+    )
+
+    second_task = BashOperator(
+        task_id=second_table,
+        dag=dag,
+        priority_weight=int(priority_weight),
+        execution_timeout=timedelta(seconds=3000),
+        on_success_callback=success_callback,
+        bash_command=f"sh {dwd_script_dir}/{second_table}.sh " + "{{ ds }} " + f" {curr_env} {sync_type}"
+    )
+    start >> fund_settle_check >> first_task >> second_task >> end
+
+if __name__ == "__main__":
+    dag.cli()
